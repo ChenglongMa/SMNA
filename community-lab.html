@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Community Detection - SNA Interactive Guide</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <nav class="nav">
+    <a href="index.html" class="nav-brand">SNA Interactive Guide</a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="graph-basics.html">Graph Basics</a>
+      <a href="centrality-lab.html">Centrality</a>
+      <a href="community-lab.html" class="active">Communities</a>
+      <a href="modularity-lab.html">Modularity</a>
+      <a href="practice.html">Practice</a>
+    </div>
+  </nav>
+  <main class="container">
+    <!-- Section 1: What is a Community? -->
+    <section class="section">
+      <h1 class="section-title">Community Detection</h1>
+      <p>In social networks, people naturally form groups — friends, colleagues, interest groups. In graph theory, a <strong>community</strong> is a group of nodes that are more densely connected to each other than to the rest of the network.</p>
+
+      <div class="split-panel mt-lg">
+        <div class="panel-left">
+          <div class="info-panel concept">
+            <h3>Explicit Community</h3>
+            <p>Groups defined externally (e.g., departments, classes)</p>
+          </div>
+          <div class="info-panel concept">
+            <h3>Implicit Community</h3>
+            <p>Groups that emerge from the pattern of connections</p>
+          </div>
+          <div class="info-panel concept">
+            <h3>Strong Internal Connections</h3>
+            <p>Many edges within the community</p>
+          </div>
+        </div>
+        <div class="panel-right">
+          <div class="info-panel concept">
+            <h3>Weak External Connections</h3>
+            <p>Few edges between communities</p>
+          </div>
+          <div class="info-panel concept">
+            <h3>Disjoint Communities</h3>
+            <p>Every node belongs to exactly one community</p>
+          </div>
+          <div class="info-panel concept">
+            <h3>Overlapping Communities</h3>
+            <p>A node can belong to multiple communities (e.g., someone in two friend groups)</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Community Explorer -->
+    <section class="section mt-lg">
+      <h2 class="section-title">Community Explorer</h2>
+
+      <div class="controls mb-lg">
+        <label>Graph Preset:</label>
+        <select id="graph-preset" class="btn">
+          <option value="threeCommunity">Three Communities</option>
+          <option value="bridge">Bridge</option>
+        </select>
+
+        <div class="tabs" style="display: inline-block; margin-left: 2rem;">
+          <button class="tab active" data-mode="disjoint">Disjoint</button>
+          <button class="tab" data-mode="overlapping">Overlapping</button>
+        </div>
+      </div>
+
+      <div class="split-panel">
+        <div class="panel-left">
+          <div id="community-graph" class="card"></div>
+          <div id="community-legend" class="mt-lg"></div>
+        </div>
+        <div class="panel-right">
+          <div class="card">
+            <h3 class="card-title">Node Information</h3>
+            <div id="node-info" class="node-info">
+              <p class="text-center" style="color: #666;">Click on a node to see its community information</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Cliques -->
+    <section class="section mt-lg">
+      <h2 class="section-title">Cliques</h2>
+
+      <div class="info-panel concept">
+        <h3>What is a clique?</h3>
+        <p>A <strong>clique</strong> is a subset of nodes where every pair is directly connected — a complete subgraph. A <strong>maximal clique</strong> is a clique that cannot be extended by adding another node while keeping all edges.</p>
+      </div>
+
+      <div class="controls mt-lg">
+        <button id="find-triangles" class="btn btn-primary">Find all triangles (3-cliques)</button>
+        <button id="find-4cliques" class="btn btn-primary">Find all 4-cliques</button>
+      </div>
+
+      <div id="cliques-result" class="mt-lg"></div>
+    </section>
+
+    <!-- Section 4: Clique Percolation Method -->
+    <section class="section mt-lg">
+      <h2 class="section-title">Clique Percolation Method</h2>
+
+      <div class="info-panel tip">
+        <h3>Intuition</h3>
+        <p>CPM finds overlapping communities by connecting k-cliques that share k-1 nodes.</p>
+      </div>
+
+      <div class="card mt-lg">
+        <h3 class="card-title">Step-by-step Process</h3>
+        <ol>
+          <li>Find all k-cliques (use k=3 by default)</li>
+          <li>Build a 'clique graph': each k-clique is a node, edges connect cliques sharing k-1 nodes</li>
+          <li>Find connected components in the clique graph</li>
+          <li>Each component = one community (nodes may overlap!)</li>
+        </ol>
+      </div>
+
+      <div class="controls mt-lg">
+        <label>Clique size (k):</label>
+        <div class="btn-group">
+          <button class="btn btn-sm clique-k-btn active" data-k="2">2</button>
+          <button class="btn btn-sm clique-k-btn" data-k="3">3</button>
+          <button class="btn btn-sm clique-k-btn" data-k="4">4</button>
+        </div>
+        <button id="run-cpm" class="btn btn-primary" style="margin-left: 1rem;">Run Clique Percolation</button>
+      </div>
+
+      <div id="cpm-result" class="mt-lg"></div>
+    </section>
+
+    <!-- Section 5: Member-based vs Group-based Detection -->
+    <section class="section mt-lg">
+      <h2 class="section-title">Member-based vs Group-based Detection</h2>
+
+      <div class="split-panel">
+        <div class="panel-left">
+          <div class="info-panel concept">
+            <h3>Member-based (Bottom-up)</h3>
+            <p>Start with individual nodes and group them based on similarity.</p>
+            <p><strong>Example:</strong> Louvain algorithm</p>
+          </div>
+        </div>
+        <div class="panel-right">
+          <div class="info-panel concept">
+            <h3>Group-based (Top-down)</h3>
+            <p>Look for specific structures like cliques and merge them.</p>
+            <p><strong>Example:</strong> Clique percolation</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 6: Common Misunderstanding -->
+    <section class="section mt-lg">
+      <div class="info-panel misunderstanding">
+        <h3>Common Misunderstanding</h3>
+        <p>Communities are NOT just clusters of highly connected nodes. The definition is relative — a community has MORE internal connections than expected by chance. This is why we need modularity to measure community quality (covered in the next page).</p>
+      </div>
+    </section>
+
+    <div class="text-center mt-lg mb-lg">
+      <a href="modularity-lab.html" class="btn btn-primary">Next: Modularity Lab →</a>
+    </div>
+  </main>
+
+  <script src="assets/graph-utils.js"></script>
+  <script src="assets/visualisation.js"></script>
+  <script src="assets/community.js"></script>
+  <script>
+    // Global state
+    let currentGraph = null;
+    let visualiser = null;
+    let currentMode = 'disjoint';
+    let currentPartition = null;
+    let cpmK = 3;
+    let cpmResults = null;
+
+    const communityColors = ['#4361ee', '#f72585', '#06d6a0', '#ffd166', '#7209b7'];
+
+    const truthPartition = {
+      '1': 0, '2': 0, '3': 0,
+      '4': 1, '5': 1, '6': 1, '7': 1,
+      '8': 2, '9': 2, '10': 2
+    };
+
+    const bridgePartition = {
+      'A': 0, 'B': 0, 'C': 0, 'D': 0,
+      'E': 1, 'F': 1, 'G': 1, 'H': 1
+    };
+
+    // Initialize on load
+    document.addEventListener('DOMContentLoaded', function() {
+      visualiser = new GraphVisualiser('community-graph', {
+        width: 600,
+        height: 400,
+        nodeRadius: 20,
+        showLabels: true,
+        onNodeClick: handleNodeClick
+      });
+
+      loadGraph('threeCommunity');
+
+      // Event listeners
+      document.getElementById('graph-preset').addEventListener('change', function(e) {
+        loadGraph(e.target.value);
+      });
+
+      document.querySelectorAll('.tab').forEach(tab => {
+        tab.addEventListener('click', function() {
+          document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+          this.classList.add('active');
+          currentMode = this.dataset.mode;
+          updateCommunityView();
+        });
+      });
+
+      document.getElementById('find-triangles').addEventListener('click', findTrianglesHandler);
+      document.getElementById('find-4cliques').addEventListener('click', find4CliquesHandler);
+      document.getElementById('run-cpm').addEventListener('click', runCPMHandler);
+
+      document.querySelectorAll('.clique-k-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+          document.querySelectorAll('.clique-k-btn').forEach(b => b.classList.remove('active'));
+          this.classList.add('active');
+          cpmK = parseInt(this.dataset.k);
+        });
+      });
+    });
+
+    function loadGraph(presetName) {
+      if (presetName === 'threeCommunity') {
+        currentGraph = GraphPresets.threeCommunity();
+        currentPartition = truthPartition;
+      } else if (presetName === 'bridge') {
+        currentGraph = GraphPresets.bridge();
+        currentPartition = bridgePartition;
+      }
+
+      visualiser.setGraph(currentGraph);
+      updateCommunityView();
+      clearNodeInfo();
+      clearCliquesResult();
+      clearCPMResult();
+    }
+
+    function updateCommunityView() {
+      visualiser.clearHighlights();
+      visualiser.clearSelection();
+
+      if (currentMode === 'disjoint') {
+        applyDisjointCommunities();
+      } else {
+        applyOverlappingCommunities();
+      }
+
+      visualiser.render();
+      updateLegend();
+    }
+
+    function applyDisjointCommunities() {
+      const nodeColors = {};
+      for (let nodeId in currentPartition) {
+        const communityId = currentPartition[nodeId];
+        nodeColors[nodeId] = communityColors[communityId];
+      }
+      visualiser.setNodeColors(nodeColors);
+    }
+
+    function applyOverlappingCommunities() {
+      cpmResults = cliquePercolation(currentGraph, 3);
+
+      const nodeColors = {};
+      const nodeToCommunities = {};
+
+      cpmResults.communities.forEach((community, idx) => {
+        community.forEach(nodeId => {
+          if (!nodeToCommunities[nodeId]) {
+            nodeToCommunities[nodeId] = [];
+          }
+          nodeToCommunities[nodeId].push(idx);
+        });
+      });
+
+      for (let nodeId in nodeToCommunities) {
+        const firstCommunity = nodeToCommunities[nodeId][0];
+        nodeColors[nodeId] = communityColors[firstCommunity % communityColors.length];
+      }
+
+      visualiser.setNodeColors(nodeColors);
+    }
+
+    function updateLegend() {
+      const legendDiv = document.getElementById('community-legend');
+      let communities;
+
+      if (currentMode === 'disjoint') {
+        communities = getCommunityMembers(currentPartition);
+      } else {
+        communities = cpmResults ? cpmResults.communities : [];
+      }
+
+      let html = '<div class="card"><h3 class="card-title">Community Membership</h3><div style="display: flex; gap: 1rem; flex-wrap: wrap;">';
+
+      communities.forEach((members, idx) => {
+        const color = communityColors[idx % communityColors.length];
+        const memberList = Array.isArray(members) ? members.join(', ') : members;
+        html += `
+          <div style="display: flex; align-items: center; gap: 0.5rem;">
+            <span style="width: 16px; height: 16px; border-radius: 50%; background: ${color}; display: inline-block;"></span>
+            <span><strong>Community ${idx + 1}</strong>: ${memberList} <span class="badge badge-primary">${Array.isArray(members) ? members.length : members.split(', ').length}</span></span>
+          </div>
+        `;
+      });
+
+      html += '</div></div>';
+      legendDiv.innerHTML = html;
+    }
+
+    function getCommunityMembers(partition) {
+      const communities = {};
+      for (let nodeId in partition) {
+        const communityId = partition[nodeId];
+        if (!communities[communityId]) {
+          communities[communityId] = [];
+        }
+        communities[communityId].push(nodeId);
+      }
+      return Object.values(communities).map(members => members.join(', '));
+    }
+
+    function handleNodeClick(nodeId) {
+      visualiser.setSelectedNode(nodeId);
+
+      let nodeCommunities;
+      if (currentMode === 'disjoint') {
+        nodeCommunities = [currentPartition[nodeId]];
+      } else {
+        nodeCommunities = [];
+        if (cpmResults) {
+          cpmResults.communities.forEach((community, idx) => {
+            if (community.includes(nodeId)) {
+              nodeCommunities.push(idx);
+            }
+          });
+        }
+      }
+
+      const neighbours = getNeighbours(currentGraph, nodeId);
+      let internalEdges = 0;
+      let externalEdges = 0;
+      const edgesToHighlight = [];
+
+      neighbours.forEach(neighborId => {
+        let isInternal = false;
+
+        if (currentMode === 'disjoint') {
+          isInternal = currentPartition[nodeId] === currentPartition[neighborId];
+        } else {
+          isInternal = nodeCommunities.some(comm =>
+            cpmResults && cpmResults.communities[comm] && cpmResults.communities[comm].includes(neighborId)
+          );
+        }
+
+        if (isInternal) {
+          internalEdges++;
+          edgesToHighlight.push({source: nodeId, target: neighborId});
+        } else {
+          externalEdges++;
+        }
+      });
+
+      visualiser.highlightEdges(edgesToHighlight, 'highlighted');
+
+      const ratio = externalEdges > 0 ? (internalEdges / externalEdges).toFixed(2) : 'N/A';
+
+      let communityDisplay = nodeCommunities.map(c => `Community ${c + 1}`).join(', ') || 'None';
+
+      const nodeInfoDiv = document.getElementById('node-info');
+      nodeInfoDiv.innerHTML = `
+        <div class="info-row">
+          <span class="info-label">Node ID:</span>
+          <span class="info-value"><strong>${nodeId}</strong></span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Community:</span>
+          <span class="info-value">${communityDisplay}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Internal edges:</span>
+          <span class="info-value"><span class="badge badge-success">${internalEdges}</span></span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">External edges:</span>
+          <span class="info-value"><span class="badge">${externalEdges}</span></span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Internal/External ratio:</span>
+          <span class="info-value">${ratio}</span>
+        </div>
+      `;
+    }
+
+    function clearNodeInfo() {
+      document.getElementById('node-info').innerHTML = '<p class="text-center" style="color: #666;">Click on a node to see its community information</p>';
+    }
+
+    function findTrianglesHandler() {
+      const triangles = findTriangles(currentGraph);
+      displayCliques(triangles, '3-cliques (triangles)');
+    }
+
+    function find4CliquesHandler() {
+      const cliques4 = findCliques(currentGraph, 4);
+      displayCliques(cliques4, '4-cliques');
+    }
+
+    function displayCliques(cliques, label) {
+      const resultDiv = document.getElementById('cliques-result');
+
+      if (cliques.length === 0) {
+        resultDiv.innerHTML = `<div class="card"><p>No ${label} found.</p></div>`;
+        return;
+      }
+
+      let html = `<div class="card">
+        <h3 class="card-title">Found ${cliques.length} ${label}</h3>
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1rem;">
+      `;
+
+      cliques.forEach((clique, idx) => {
+        const cliqueStr = clique.join(', ');
+        html += `<button class="btn btn-sm clique-item" data-clique="${clique.join(',')}">{${cliqueStr}}</button>`;
+      });
+
+      html += '</div></div>';
+      resultDiv.innerHTML = html;
+
+      document.querySelectorAll('.clique-item').forEach(btn => {
+        btn.addEventListener('mouseenter', function() {
+          const nodeIds = this.dataset.clique.split(',');
+          visualiser.clearHighlights();
+          visualiser.highlightNodes(nodeIds, 'highlighted');
+
+          const edges = [];
+          for (let i = 0; i < nodeIds.length; i++) {
+            for (let j = i + 1; j < nodeIds.length; j++) {
+              edges.push({source: nodeIds[i], target: nodeIds[j]});
+            }
+          }
+          visualiser.highlightEdges(edges, 'highlighted');
+        });
+
+        btn.addEventListener('mouseleave', function() {
+          visualiser.clearHighlights();
+        });
+      });
+    }
+
+    function clearCliquesResult() {
+      document.getElementById('cliques-result').innerHTML = '';
+    }
+
+    function runCPMHandler() {
+      const results = cliquePercolation(currentGraph, cpmK);
+      displayCPMResults(results);
+    }
+
+    function displayCPMResults(results) {
+      const resultDiv = document.getElementById('cpm-result');
+
+      if (results.communities.length === 0) {
+        resultDiv.innerHTML = `<div class="card"><p>No communities found with k=${cpmK}.</p></div>`;
+        return;
+      }
+
+      // Calculate modularity (using first community for overlapping nodes)
+      const partition = {};
+      results.communities.forEach((community, idx) => {
+        community.forEach(nodeId => {
+          if (!partition[nodeId]) {
+            partition[nodeId] = idx;
+          }
+        });
+      });
+
+      const modScore = modularity(currentGraph, partition);
+
+      let html = `<div class="card">
+        <h3 class="card-title">Clique Percolation Results (k=${cpmK})</h3>
+        <p><strong>Cliques found:</strong> ${results.cliques.length}</p>
+        <p><strong>Communities found:</strong> ${results.communities.length}</p>
+        <p><strong>Modularity:</strong> <span class="badge badge-primary">${modScore.toFixed(3)}</span></p>
+      `;
+
+      html += '<h4 style="margin-top: 1.5rem;">Communities:</h4><div style="margin-top: 1rem;">';
+
+      results.communities.forEach((community, idx) => {
+        const color = communityColors[idx % communityColors.length];
+        html += `
+          <div style="margin-bottom: 0.5rem;">
+            <span style="width: 16px; height: 16px; border-radius: 50%; background: ${color}; display: inline-block; vertical-align: middle;"></span>
+            <strong>Community ${idx + 1}:</strong> {${community.join(', ')}}
+          </div>
+        `;
+      });
+
+      html += '</div>';
+
+      // Find overlapping nodes
+      const nodeCount = {};
+      results.communities.forEach(community => {
+        community.forEach(nodeId => {
+          nodeCount[nodeId] = (nodeCount[nodeId] || 0) + 1;
+        });
+      });
+
+      const overlappingNodes = Object.keys(nodeCount).filter(nodeId => nodeCount[nodeId] > 1);
+
+      if (overlappingNodes.length > 0) {
+        html += '<h4 style="margin-top: 1.5rem;">Overlapping Nodes:</h4><div style="margin-top: 1rem;">';
+        overlappingNodes.forEach(nodeId => {
+          const communities = [];
+          results.communities.forEach((community, idx) => {
+            if (community.includes(nodeId)) {
+              communities.push(idx + 1);
+            }
+          });
+          html += `<p><strong>Node ${nodeId}:</strong> belongs to communities ${communities.join(', ')}</p>`;
+        });
+        html += '</div>';
+      }
+
+      html += '</div>';
+      resultDiv.innerHTML = html;
+
+      // Update visualization with CPM results
+      const nodeColors = {};
+      results.communities.forEach((community, idx) => {
+        community.forEach(nodeId => {
+          if (!nodeColors[nodeId]) {
+            nodeColors[nodeId] = communityColors[idx % communityColors.length];
+          }
+        });
+      });
+
+      visualiser.clearHighlights();
+      visualiser.clearSelection();
+      visualiser.setNodeColors(nodeColors);
+      visualiser.render();
+    }
+
+    function clearCPMResult() {
+      document.getElementById('cpm-result').innerHTML = '';
+    }
+  </script>
+</body>
+</html>

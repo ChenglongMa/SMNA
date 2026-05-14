@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Modularity Lab - SNA Interactive Guide</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <nav class="nav">
+    <a href="index.html" class="nav-brand">SNA Interactive Guide</a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="graph-basics.html">Graph Basics</a>
+      <a href="centrality-lab.html">Centrality</a>
+      <a href="community-lab.html">Communities</a>
+      <a href="modularity-lab.html" class="active">Modularity</a>
+      <a href="practice.html">Practice</a>
+    </div>
+  </nav>
+  <main class="container">
+    <!-- Section 1: What is Modularity? -->
+    <section class="section">
+      <h1 class="section-title">Modularity Lab</h1>
+
+      <div class="card">
+        <h2 class="card-title">What is Modularity?</h2>
+        <p>Modularity measures how good a community partition is. It compares the actual number of edges within communities to the expected number if edges were placed randomly (keeping the same node degrees). A high modularity means the community structure is stronger than random.</p>
+
+        <div class="info-panel concept">
+          <strong>Important:</strong> Modularity does NOT simply count internal edges. It asks: "Are there MORE internal edges than we'd expect by chance?" This comparison to a null model (random graph with same degrees) is what makes modularity meaningful.
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: The Formula -->
+    <section class="section">
+      <h2 class="section-title">The Formula</h2>
+
+      <div class="formula-card">
+        <div class="formula-label">Modularity Q:</div>
+        <div class="formula">
+          Q = (1 / 2m) Σ<sub>ij</sub> [ A<sub>ij</sub> − k<sub>i</sub>k<sub>j</sub> / 2m ] · δ(c<sub>i</sub>, c<sub>j</sub>)
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">Symbol Definitions</h3>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Symbol</th>
+              <th>Meaning</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>A<sub>ij</sub></strong></td>
+              <td>1 if nodes i and j are connected, 0 otherwise</td>
+            </tr>
+            <tr>
+              <td><strong>k<sub>i</sub></strong></td>
+              <td>degree of node i</td>
+            </tr>
+            <tr>
+              <td><strong>k<sub>j</sub></strong></td>
+              <td>degree of node j</td>
+            </tr>
+            <tr>
+              <td><strong>m</strong></td>
+              <td>total number of edges</td>
+            </tr>
+            <tr>
+              <td><strong>c<sub>i</sub></strong></td>
+              <td>community assignment of node i</td>
+            </tr>
+            <tr>
+              <td><strong>δ(c<sub>i</sub>, c<sub>j</sub>)</strong></td>
+              <td>1 if c<sub>i</sub> = c<sub>j</sub> (same community), 0 otherwise</td>
+            </tr>
+            <tr>
+              <td><strong>k<sub>i</sub>k<sub>j</sub> / 2m</strong></td>
+              <td>expected number of edges between i and j in a random graph with the same degree distribution</td>
+            </tr>
+            <tr>
+              <td><strong>Q</strong></td>
+              <td>modularity score — positive means stronger-than-random community structure</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3 class="card-title mt-lg">Interpretation</h3>
+        <ul>
+          <li><strong>Q ≈ 0:</strong> no better than random</li>
+          <li><strong>Q > 0.3:</strong> moderate community structure</li>
+          <li><strong>Q > 0.7:</strong> strong community structure</li>
+          <li><strong>Q can be negative</strong> if the partition is worse than random</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Section 3: Interactive Modularity Lab -->
+    <section class="section">
+      <h2 class="section-title">Interactive Modularity Lab</h2>
+
+      <div class="card">
+        <div class="controls">
+          <div class="btn-group">
+            <button class="btn btn-primary" onclick="setGoodPartition()">Good Partition</button>
+            <button class="btn btn-secondary" onclick="setRandomPartition()">Random Partition</button>
+            <button class="btn btn-secondary" onclick="setAllInOne()">All in One</button>
+            <button class="btn btn-secondary" onclick="setEachAlone()">Each Alone</button>
+          </div>
+          <div class="mt-lg">
+            <strong>Community Colors:</strong>
+            <span class="badge badge-primary" style="background-color: #4361ee;">Community 0</span>
+            <span class="badge badge-danger" style="background-color: #f72585;">Community 1</span>
+            <span class="badge badge-success" style="background-color: #06d6a0;">Community 2</span>
+          </div>
+          <div class="info-panel tip mt-lg">
+            <strong>Click any node</strong> to cycle its community assignment (0 → 1 → 2 → 0...)
+          </div>
+        </div>
+
+        <div class="split-panel">
+          <div class="panel-left">
+            <h3 class="card-title">Network Graph</h3>
+            <div id="modularity-graph"></div>
+          </div>
+          <div class="panel-right">
+            <h3 class="card-title">Modularity Score</h3>
+            <div class="text-center">
+              <div style="font-size: 3em; font-weight: bold; margin: 20px 0;">
+                Q = <span id="q-value">0.0000</span>
+              </div>
+              <div id="q-badge"></div>
+            </div>
+            <div class="mt-lg">
+              <h4 class="card-title">Community Membership</h4>
+              <div id="community-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-lg">
+          <h3 class="card-title">Modularity Contribution Table</h3>
+          <p>Each pair of nodes contributes to the total modularity. Positive contributions (green) come from connected nodes in the same community. Negative contributions (red) come from unconnected nodes in the same community.</p>
+          <div style="overflow-x: auto;">
+            <table class="data-table" id="contribution-table">
+              <thead>
+                <tr>
+                  <th>Node i</th>
+                  <th>Node j</th>
+                  <th>A<sub>ij</sub></th>
+                  <th>k<sub>i</sub></th>
+                  <th>k<sub>j</sub></th>
+                  <th>Expected</th>
+                  <th>Same Community?</th>
+                  <th>Contribution</th>
+                </tr>
+              </thead>
+              <tbody id="contribution-tbody">
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Move One Node Experiment -->
+    <section class="section">
+      <h2 class="section-title">Move One Node Experiment</h2>
+
+      <div class="card">
+        <p>Explore how moving a single node affects modularity. Select a node and see the impact of moving it to different communities.</p>
+
+        <div class="controls">
+          <label for="node-select"><strong>Select Node:</strong></label>
+          <select id="node-select" class="btn" onchange="updateMovePreview()">
+            <option value="">-- Choose a node --</option>
+          </select>
+        </div>
+
+        <div id="move-preview" class="mt-lg"></div>
+      </div>
+    </section>
+
+    <!-- Section 5: Simplified Louvain Demo -->
+    <section class="section">
+      <h2 class="section-title">How Louvain Algorithm Maximises Modularity</h2>
+
+      <div class="card">
+        <p>The Louvain algorithm starts with each node in its own community, then greedily moves nodes to neighbouring communities to maximise Q. This is a simplified teaching version showing the first phase only.</p>
+
+        <div class="controls">
+          <button class="btn btn-primary" onclick="runLouvain()">Run Louvain</button>
+          <div class="animation-controls mt-lg" id="louvain-controls" style="display: none;">
+            <div class="btn-group">
+              <button class="btn btn-success" onclick="startLouvainAnimation()">Start</button>
+              <button class="btn btn-warning" onclick="pauseLouvainAnimation()">Pause</button>
+              <button class="btn btn-secondary" onclick="nextLouvainStep()">Next Step</button>
+              <button class="btn btn-secondary" onclick="resetLouvain()">Reset</button>
+            </div>
+            <div class="step-indicator mt-lg" id="step-indicator">Step 0 of 0</div>
+          </div>
+        </div>
+
+        <div class="split-panel mt-lg">
+          <div class="panel-left">
+            <h3 class="card-title">Louvain Animation</h3>
+            <div id="louvain-graph"></div>
+          </div>
+          <div class="panel-right">
+            <h3 class="card-title">Step Details</h3>
+            <div id="louvain-step-info">
+              <p>Click "Run Louvain" to start the algorithm.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-panel warning mt-lg">
+          <strong>Note:</strong> This is a simplified teaching implementation. The full Louvain algorithm also includes a graph aggregation phase where communities become single nodes and the process repeats.
+        </div>
+      </div>
+    </section>
+
+  </main>
+  <script src="assets/graph-utils.js"></script>
+  <script src="assets/visualisation.js"></script>
+  <script src="assets/community.js"></script>
+  <script>
+    var currentGraph = GraphPresets.threeCommunity();
+    var partition = {'1': 0, '2': 0, '3': 0, '4': 1, '5': 1, '6': 1, '7': 1, '8': 2, '9': 2, '10': 2};
+    var communityColors = ['#4361ee', '#f72585', '#06d6a0', '#ffd166', '#7209b7'];
+    var vis = null;
+    var louvainSteps = null;
+    var louvainCurrentStep = 0;
+    var louvainTimer = null;
+    var louvainVis = null;
+
+    function initGraph() {
+      vis = new GraphVisualiser('modularity-graph', {
+        width: 600,
+        height: 400,
+        nodeRadius: 20,
+        onNodeClick: onNodeClick,
+        showLabels: true
+      });
+      updateGraph();
+      populateNodeSelect();
+    }
+
+    function onNodeClick(nodeId) {
+      // Cycle community assignment: 0 -> 1 -> 2 -> 0
+      var currentCommunity = partition[nodeId];
+      partition[nodeId] = (currentCommunity + 1) % 3;
+      updateGraph();
+      updateMovePreview();
+    }
+
+    function updateGraph() {
+      // Apply node colors based on partition
+      var nodeColors = {};
+      for (var nodeId in partition) {
+        nodeColors[nodeId] = communityColors[partition[nodeId]];
+      }
+
+      vis.setGraph(currentGraph);
+      vis.setNodeColors(nodeColors);
+      vis.render();
+
+      // Compute modularity
+      var Q = modularity(currentGraph, partition);
+      document.getElementById('q-value').textContent = Q.toFixed(4);
+
+      // Update quality badge
+      var badgeHtml = '';
+      if (Q < 0.2) {
+        badgeHtml = '<span class="badge badge-danger">Low Quality</span>';
+      } else if (Q < 0.5) {
+        badgeHtml = '<span class="badge badge-warning">Moderate Quality</span>';
+      } else {
+        badgeHtml = '<span class="badge badge-success">High Quality</span>';
+      }
+      document.getElementById('q-badge').innerHTML = badgeHtml;
+
+      // Update community list
+      var communities = {};
+      for (var nodeId in partition) {
+        var comm = partition[nodeId];
+        if (!communities[comm]) communities[comm] = [];
+        communities[comm].push(nodeId);
+      }
+
+      var listHtml = '';
+      for (var comm in communities) {
+        listHtml += '<div style="margin: 10px 0;">';
+        listHtml += '<span class="badge" style="background-color: ' + communityColors[comm] + ';">Community ' + comm + '</span>: ';
+        listHtml += communities[comm].join(', ');
+        listHtml += '</div>';
+      }
+      document.getElementById('community-list').innerHTML = listHtml;
+
+      // Update contribution table
+      updateContributionTable();
+    }
+
+    function updateContributionTable() {
+      var table = modularityContributionTable(currentGraph, partition);
+      var tbody = document.getElementById('contribution-tbody');
+      tbody.innerHTML = '';
+
+      var totalQ = 0;
+
+      table.forEach(function(row) {
+        var tr = document.createElement('tr');
+
+        var className = '';
+        if (row.contribution > 0.0001) {
+          className = 'positive-contribution';
+        } else if (row.contribution < -0.0001) {
+          className = 'negative-contribution';
+        } else {
+          className = 'zero-contribution';
+        }
+        tr.className = className;
+
+        tr.innerHTML =
+          '<td>' + row.i + '</td>' +
+          '<td>' + row.j + '</td>' +
+          '<td>' + row.Aij + '</td>' +
+          '<td>' + row.ki + '</td>' +
+          '<td>' + row.kj + '</td>' +
+          '<td>' + row.expected.toFixed(4) + '</td>' +
+          '<td>' + (row.sameCommunity ? 'Yes' : 'No') + '</td>' +
+          '<td>' + row.contribution.toFixed(4) + '</td>';
+
+        tbody.appendChild(tr);
+        totalQ += row.contribution;
+      });
+
+      // Add total row
+      var totalRow = document.createElement('tr');
+      totalRow.style.fontWeight = 'bold';
+      totalRow.style.borderTop = '2px solid #333';
+      totalRow.innerHTML =
+        '<td colspan="7" style="text-align: right;">Total Q:</td>' +
+        '<td>' + totalQ.toFixed(4) + '</td>';
+      tbody.appendChild(totalRow);
+    }
+
+    function setGoodPartition() {
+      partition = {'1': 0, '2': 0, '3': 0, '4': 1, '5': 1, '6': 1, '7': 1, '8': 2, '9': 2, '10': 2};
+      updateGraph();
+      updateMovePreview();
+    }
+
+    function setRandomPartition() {
+      for (var nodeId in partition) {
+        partition[nodeId] = Math.floor(Math.random() * 3);
+      }
+      updateGraph();
+      updateMovePreview();
+    }
+
+    function setAllInOne() {
+      for (var nodeId in partition) {
+        partition[nodeId] = 0;
+      }
+      updateGraph();
+      updateMovePreview();
+    }
+
+    function setEachAlone() {
+      var i = 0;
+      for (var nodeId in partition) {
+        partition[nodeId] = i;
+        i++;
+      }
+      updateGraph();
+      updateMovePreview();
+    }
+
+    function populateNodeSelect() {
+      var select = document.getElementById('node-select');
+      for (var i = 0; i < currentGraph.nodes.length; i++) {
+        var option = document.createElement('option');
+        option.value = currentGraph.nodes[i].id;
+        option.textContent = 'Node ' + currentGraph.nodes[i].label;
+        select.appendChild(option);
+      }
+    }
+
+    function updateMovePreview() {
+      var select = document.getElementById('node-select');
+      var nodeId = select.value;
+      var previewDiv = document.getElementById('move-preview');
+
+      if (!nodeId) {
+        previewDiv.innerHTML = '<p class="info-panel tip">Select a node to see move options.</p>';
+        return;
+      }
+
+      var currentCommunity = partition[nodeId];
+      var html = '<h4 class="card-title">Node ' + nodeId + ' (currently in Community ' + currentCommunity + ')</h4>';
+      html += '<table class="data-table"><thead><tr><th>Target Community</th><th>ΔQ</th><th>New Q</th><th>Action</th></tr></thead><tbody>';
+
+      var bestDeltaQ = -Infinity;
+      var bestCommunity = currentCommunity;
+
+      for (var targetComm = 0; targetComm < 3; targetComm++) {
+        if (targetComm === currentCommunity) continue;
+
+        var result = previewNodeMoveDeltaQ(currentGraph, partition, nodeId, targetComm);
+        var deltaQ = result.deltaQ;
+        var newQ = result.newQ;
+
+        if (deltaQ > bestDeltaQ) {
+          bestDeltaQ = deltaQ;
+          bestCommunity = targetComm;
+        }
+
+        var color = deltaQ > 0 ? 'color: green;' : 'color: red;';
+        var btnClass = deltaQ > 0 ? 'btn-success' : 'btn-secondary';
+
+        html += '<tr>';
+        html += '<td><span class="badge" style="background-color: ' + communityColors[targetComm] + ';">Community ' + targetComm + '</span></td>';
+        html += '<td style="' + color + '">' + deltaQ.toFixed(4) + '</td>';
+        html += '<td>' + newQ.toFixed(4) + '</td>';
+        html += '<td><button class="btn btn-sm ' + btnClass + '" onclick="moveNodeTo(\'' + nodeId + '\', ' + targetComm + ')">Move</button></td>';
+        html += '</tr>';
+      }
+
+      html += '</tbody></table>';
+
+      if (bestDeltaQ > 0) {
+        html += '<p class="info-panel tip mt-lg"><strong>Best move:</strong> Community ' + bestCommunity + ' (ΔQ = +' + bestDeltaQ.toFixed(4) + ')</p>';
+      } else {
+        html += '<p class="info-panel warning mt-lg"><strong>No beneficial moves available.</strong> This node is optimally placed.</p>';
+      }
+
+      previewDiv.innerHTML = html;
+    }
+
+    function moveNodeTo(nodeId, targetCommunity) {
+      partition[nodeId] = targetCommunity;
+      updateGraph();
+      updateMovePreview();
+    }
+
+    // Louvain Algorithm Demo
+    function runLouvain() {
+      louvainSteps = simplifiedLouvainSteps(currentGraph);
+      louvainCurrentStep = 0;
+
+      document.getElementById('louvain-controls').style.display = 'block';
+      document.getElementById('step-indicator').textContent = 'Step 0 of ' + louvainSteps.length;
+
+      // Initialize Louvain visualiser
+      if (louvainVis) {
+        louvainVis.destroy();
+      }
+      louvainVis = new GraphVisualiser('louvain-graph', {
+        width: 600,
+        height: 400,
+        nodeRadius: 20,
+        showLabels: true
+      });
+
+      // Show initial state
+      showLouvainStep(0);
+    }
+
+    function showLouvainStep(stepIndex) {
+      if (stepIndex < 0 || stepIndex >= louvainSteps.length) return;
+
+      var step = louvainSteps[stepIndex];
+
+      // Update graph colors
+      var nodeColors = {};
+      for (var nodeId in step.partition) {
+        var comm = step.partition[nodeId];
+        nodeColors[nodeId] = communityColors[comm % communityColors.length];
+      }
+
+      louvainVis.setGraph(currentGraph);
+      louvainVis.setNodeColors(nodeColors);
+      louvainVis.render();
+
+      // Update step info
+      var infoHtml = '<div class="node-info">';
+      infoHtml += '<div class="info-row"><span class="info-label">Step:</span> <span class="info-value">' + step.step + '</span></div>';
+      infoHtml += '<div class="info-row"><span class="info-label">Modularity Q:</span> <span class="info-value">' + step.Q.toFixed(4) + '</span></div>';
+
+      if (step.movedNode) {
+        infoHtml += '<div class="info-row"><span class="info-label">Moved Node:</span> <span class="info-value">' + step.movedNode + '</span></div>';
+        infoHtml += '<div class="info-row"><span class="info-label">From Community:</span> <span class="info-value">' + step.fromCommunity + '</span></div>';
+        infoHtml += '<div class="info-row"><span class="info-label">To Community:</span> <span class="info-value">' + step.toCommunity + '</span></div>';
+        var deltaColor = step.deltaQ > 0 ? 'green' : 'red';
+        infoHtml += '<div class="info-row"><span class="info-label">ΔQ:</span> <span class="info-value" style="color: ' + deltaColor + ';">' + step.deltaQ.toFixed(4) + '</span></div>';
+      } else {
+        infoHtml += '<div class="info-panel tip">Initial state: each node in its own community.</div>';
+      }
+
+      if (stepIndex === louvainSteps.length - 1) {
+        infoHtml += '<div class="info-panel success mt-lg"><strong>Converged!</strong> Final Q = ' + step.Q.toFixed(4) + '</div>';
+      }
+
+      infoHtml += '</div>';
+      document.getElementById('louvain-step-info').innerHTML = infoHtml;
+
+      document.getElementById('step-indicator').textContent = 'Step ' + stepIndex + ' of ' + (louvainSteps.length - 1);
+    }
+
+    function startLouvainAnimation() {
+      if (louvainTimer) return; // Already running
+
+      louvainTimer = setInterval(function() {
+        if (louvainCurrentStep >= louvainSteps.length - 1) {
+          pauseLouvainAnimation();
+          return;
+        }
+        louvainCurrentStep++;
+        showLouvainStep(louvainCurrentStep);
+      }, 1500);
+    }
+
+    function pauseLouvainAnimation() {
+      if (louvainTimer) {
+        clearInterval(louvainTimer);
+        louvainTimer = null;
+      }
+    }
+
+    function nextLouvainStep() {
+      pauseLouvainAnimation();
+      if (louvainCurrentStep < louvainSteps.length - 1) {
+        louvainCurrentStep++;
+        showLouvainStep(louvainCurrentStep);
+      }
+    }
+
+    function resetLouvain() {
+      pauseLouvainAnimation();
+      louvainCurrentStep = 0;
+      showLouvainStep(0);
+    }
+
+    // Initialize on load
+    window.addEventListener('load', function() {
+      initGraph();
+    });
+  </script>
+</body>
+</html>

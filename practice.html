@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Practice Quiz - SNA Interactive Guide</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <nav class="nav">
+    <a href="index.html" class="nav-brand">SNA Interactive Guide</a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="graph-basics.html">Graph Basics</a>
+      <a href="centrality-lab.html">Centrality</a>
+      <a href="community-lab.html">Communities</a>
+      <a href="modularity-lab.html">Modularity</a>
+      <a href="practice.html" class="active">Practice</a>
+    </div>
+  </nav>
+  <main class="container">
+    <section class="section">
+      <h1 class="section-title">Practice Quiz</h1>
+
+      <div class="card">
+        <div class="info-panel tip">
+          <p>Test your understanding of Social Network Analysis concepts. Each question provides immediate feedback and explanations.</p>
+          <div class="text-center mt-lg">
+            <div style="font-size: 1.5em; font-weight: bold;">
+              Score: <span id="score-display">0 / 12</span>
+            </div>
+            <div class="mt-lg">
+              <div style="background-color: #e0e0e0; height: 30px; border-radius: 15px; overflow: hidden;">
+                <div id="progress-bar" style="background-color: #4361ee; height: 100%; width: 0%; transition: width 0.3s;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Centrality Questions -->
+    <section class="section">
+      <h2 class="section-title">Centrality Questions</h2>
+
+      <!-- Q1 -->
+      <div class="card">
+        <div class="quiz" id="quiz-1">
+          <div class="quiz-question">Q1. Which node has the highest degree in this network?</div>
+          <div id="quiz-graph-1"></div>
+          <ul class="quiz-options">
+            <li class="quiz-option" data-correct="true" data-qid="1" onclick="checkAnswer(this, 1)">Center</li>
+            <li class="quiz-option" data-correct="false" data-qid="1" onclick="checkAnswer(this, 1)">A</li>
+            <li class="quiz-option" data-correct="false" data-qid="1" onclick="checkAnswer(this, 1)">B</li>
+            <li class="quiz-option" data-correct="false" data-qid="1" onclick="checkAnswer(this, 1)">C</li>
+          </ul>
+          <details class="quiz-hint">
+            <summary>Show Hint</summary>
+            <p>Count the edges attached to each node.</p>
+          </details>
+          <div class="quiz-feedback hidden" id="feedback-1">
+            <strong>Explanation:</strong> The center node connects to all 5 other nodes, giving it degree 5.
+          </div>
+        </div>
+      </div>
+
+      <!-- Q2 -->
+      <div class="card">
+        <div class="quiz" id="quiz-2">
+          <div class="quiz-question">Q2. In this graph, which node is the bridge?</div>
+          <div id="quiz-graph-2"></div>
+          <ul class="quiz-options">
+            <li class="quiz-option" data-correct="false" data-qid="2" onclick="checkAnswer(this, 2)">A</li>
+            <li class="quiz-option" data-correct="true" data-qid="2" onclick="checkAnswer(this, 2)">D</li>
+            <li class="quiz-option" data-correct="true" data-qid="2" onclick="checkAnswer(this, 2)">E</li>
+            <li class="quiz-option" data-correct="false" data-qid="2" onclick="checkAnswer(this, 2)">H</li>
+          </ul>
+          <details class="quiz-hint">
+            <summary>Show Hint</summary>
+            <p>Look for the edge that connects the two dense groups.</p>
+          </details>
+          <div class="quiz-feedback hidden" id="feedback-2">
+            <strong>Explanation:</strong> Nodes D and E connect the two communities. Removing the D-E edge would split the graph.
+          </div>
+        </div>
+      </div>
+
+      <!-- Q3 -->
+      <div class="card">
+        <div class="quiz" id="quiz-3">
+          <div class="quiz-question">Q3. Which node likely has the highest betweenness centrality?</div>
+          <div id="quiz-graph-3"></div>
+          <ul class="quiz-options">
+            <li class="quiz-option" data-correct="false" data-qid="3" onclick="checkAnswer(this, 3)">A</li>
+            <li class="quiz-option" data-correct="false" data-qid="3" onclick="checkAnswer(this, 3)">B</li>
+            <li class="quiz-option" data-correct="true" data-qid="3" onclick="checkAnswer(this, 3)">D</li>
+            <li class="quiz-option" data-correct="false" data-qid="3" onclick="checkAnswer(this, 3)">G</li>
+          </ul>
+          <details class="quiz-hint">
+            <summary>Show Hint</summary>
+            <p>Think about which nodes all cross-community paths must pass through.</p>
+          </details>
+          <div class="quiz-feedback hidden" id="feedback-3">
+            <strong>Explanation:</strong> D and E sit on all shortest paths between the two communities, making them critical bridges.
+          </div>
+        </div>
+      </div>
+
+      <!-- Q4 -->
+      <div class="card">
+        <div class="quiz" id="quiz-4">
+          <div class="quiz-question">Q4. In a chain A-B-C-D-E-F, which node has the highest closeness centrality?</div>
+          <div id="quiz-graph-4"></div>
+          <ul class="quiz-options">
+            <li class="quiz-option" data-correct="false" data-qid="4" onclick="checkAnswer(this, 4)">A</li>
+            <li class="quiz-option" data-correct="true" data-qid="4" onclick="checkAnswer(this, 4)">C</li>
+            <li class="quiz-option" data-correct="true" data-qid="4" onclick="checkAnswer(this, 4)">D</li>
+            <li class="quiz-option" data-correct="false" data-qid="4" onclick="checkAnswer(this, 4)">F</li>
+          </ul>
+          <details class="quiz-hint">
+            <summary>Show Hint</summary>
+            <p>Closeness rewards being near the centre of the network.</p>
+          </details>
+          <div class="quiz-feedback hidden" id="feedback-4">
+            <strong>Explanation:</strong> Middle nodes minimise the total distance to all others. C and D are equally central.
+          </div>
+        </div>
+      </div>
+
+      <!-- Q5 -->
+      <div class="card">
+        <div class="quiz" id="quiz-5">
+          <div class="quiz-question">Q5. Why can a node have low degree but high betweenness?</div>
+          <ul class="quiz-options">
+            <li class="quiz-option" data-correct="false" data-qid="5" onclick="checkAnswer(this, 5)">It has many self-loops</li>
+            <li class="quiz-option" data-correct="true" data-qid="5" onclick="checkAnswer(this, 5)">It's the only path between two groups</li>
+            <li class="quiz-option" data-correct="false" data-qid="5" onclick="checkAnswer(this, 5)">It has weighted edges</li>
+            <li class="quiz-option" data-correct="false" data-qid="5" onclick="checkAnswer(this, 5)">It's in the largest community</li>
+          </ul>
+          <details class="quiz-hint">
+            <summary>Show Hint</summary>
+            <p>Think about bridge nodes connecting different parts of a network.</p>
+          </details>
+          <div class="quiz-feedback hidden" id="feedback-5">
+            <strong>Explanation:</strong> A bridge node may connect to only 2 or 3 nodes but sit on all shortest paths between communities.
+          </div>
+        </div>
+      </div>
+
+      <!-- Q6 -->
+      <div class="card">
+        <div class="quiz" id="quiz-6">
+          <div class="quiz-question">Q6. Why might eigenvector centrality rank a node higher than degree centrality would?</div>
+          <ul class="quiz-options">
+            <li class="quiz-option" data-correct="false" data-qid="6" onclick="checkAnswer(this, 6)">It has more self-loops</li>
+            <li class="quiz-option" data-correct="true" data-qid="6" onclick="checkAnswer(this, 6)">It's connected to high-degree nodes</li>
+            <li class="quiz-option" data-correct="false" data-qid="6" onclick="checkAnswer(this, 6)">It has fewer connections</li>
+            <li class="quiz-option" data-correct="false" data-qid="6" onclick="checkAnswer(this, 6)">It's isolated</li>
+          </ul>
+          <details class="quiz-hint">
+            <summary>Show Hint</summary>
+            <p>Eigenvector centrality considers not just quantity but quality of connections.</p>
+          </details>
+          <div class="quiz-feedback hidden" id="feedback-6">
+            <strong>Explanation:</strong> Eigenvector centrality considers the importance of neighbors, not just the count of connections.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Community Questions -->
+    <section class="section">
+      <h2 class="section-title">Community Questions</h2>
+
+      <!-- Q7 -->
+      <div class="card">
+        <div class="quiz" id="quiz-7">
+          <div class="quiz-question">Q7. Which partition looks more like natural communities?</div>
+          <div id="quiz-graph-7"></div>
+          <ul class="quiz-options">
+            <li class="quiz-option" data-correct="true" data-qid="7" onclick="checkAnswer(this, 7)">A) {1,2,3}, {4,5,6,7}, {8,9,10}</li>
+            <li class="quiz-option" data-correct="false" data-qid="7" onclick="checkAnswer(this, 7)">B) {1,4,8}, {2,5,9}, {3,6,7,10}</li>
+            <li class="quiz-option" data-correct="false" data-qid="7" onclick="checkAnswer(this, 7)">C) All nodes in one group</li>
+            <li class="quiz-option" data-correct="false" data-qid="7" onclick="checkAnswer(this, 7)">D) Each node alone</li>
+          </ul>
+          <details class="quiz-hint">
+            <summary>Show Hint</summary>
+            <p>Look for groups of nodes that are densely connected internally with few connections between groups.</p>
+          </details>
+          <div class="quiz-feedback hidden" id="feedback-7">
+            <strong>Explanation:</strong> Partition A groups densely-connected triangles and cliques together with minimal cross-group edges.
+          </div>
+        </div>
+      </div>
+
+      <!-- Q8 -->
+      <div class="card">
+        <div class="quiz" id="quiz-8">
+          <div class="quiz-question">Q8. What happens to modularity when a bridge node is moved to the other community?</div>
+          <ul class="quiz-options">
+            <li class="quiz-option" data-correct="false" data-qid="8" onclick="checkAnswer(this, 8)">Q always increases</li>
+            <li class="quiz-option" data-correct="false" data-qid="8" onclick="checkAnswer(this, 8)">Q always decreases</li>
+            <li class="quiz-option" data-correct="true" data-qid="8" onclick="checkAnswer(this, 8)">It depends on the specific network</li>
+            <li class="quiz-option" data-correct="false" data-qid="8" onclick="checkAnswer(this, 8)">Q stays the same</li>
+          </ul>
+          <details class="quiz-hint">
+            <summary>Show Hint</summary>
+            <p>Consider both the edges gained and lost, plus the expected edge contributions.</p>
+          </details>
+          <div class="quiz-feedback hidden" id="feedback-8">
+            <strong>Explanation:</strong> Moving a bridge node changes both the internal edges gained and lost, plus the expected edge terms. The effect depends on degree distribution and community sizes.
+          </div>
+        </div>
+      </div>
+
+      <!-- Q9 -->
+      <div class="card">
+        <div class="quiz" id="quiz-9">
+          <div class="quiz-question">Q9. Why is 'all nodes in one community' usually not a useful partition?</div>
+          <ul class="quiz-options">
+            <li class="quiz-option" data-correct="true" data-qid="9" onclick="checkAnswer(this, 9)">Q = 0 because Σ(A<sub>ij</sub> - k<sub>i</sub>·k<sub>j</sub>/2m) sums to zero over all pairs</li>
+            <li class="quiz-option" data-correct="false" data-qid="9" onclick="checkAnswer(this, 9)">It gives Q = 1</li>
+            <li class="quiz-option" data-correct="false" data-qid="9" onclick="checkAnswer(this, 9)">It's too complex</li>
+            <li class="quiz-option" data-correct="false" data-qid="9" onclick="checkAnswer(this, 9)">The formula doesn't work</li>
+          </ul>
+          <details class="quiz-hint">
+            <summary>Show Hint</summary>
+            <p>Think about what the null model means — the expected edges were designed to sum to the actual number.</p>
+          </details>
+          <div class="quiz-feedback hidden" id="feedback-9">
+            <strong>Explanation:</strong> When all nodes are in one community, every pair contributes, but the positive (actual edges) and negative (expected edges) terms cancel out, giving Q = 0.
+          </div>
+        </div>
+      </div>
+
+      <!-- Q10 -->
+      <div class="card">
+        <div class="quiz" id="quiz-10">
+          <div class="quiz-question">Q10. What is the role of expected edges (k<sub>i</sub>·k<sub>j</sub>/2m) in modularity?</div>
+          <ul class="quiz-options">
+            <li class="quiz-option" data-correct="false" data-qid="10" onclick="checkAnswer(this, 10)">They make all edge weights equal</li>
+            <li class="quiz-option" data-correct="true" data-qid="10" onclick="checkAnswer(this, 10)">They represent what we'd see in a random graph with the same degrees</li>
+            <li class="quiz-option" data-correct="false" data-qid="10" onclick="checkAnswer(this, 10)">They count triangles</li>
+            <li class="quiz-option" data-correct="false" data-qid="10" onclick="checkAnswer(this, 10)">They measure path length</li>
+          </ul>
+          <details class="quiz-hint">
+            <summary>Show Hint</summary>
+            <p>Think about the null model — what would a random network look like?</p>
+          </details>
+          <div class="quiz-feedback hidden" id="feedback-10">
+            <strong>Explanation:</strong> The expected term is the null model — how many edges we'd expect between nodes i and j if edges were distributed randomly while keeping each node's degree the same.
+          </div>
+        </div>
+      </div>
+
+      <!-- Q11 -->
+      <div class="card">
+        <div class="quiz" id="quiz-11">
+          <div class="quiz-question">Q11. What is the difference between overlapping and disjoint communities?</div>
+          <ul class="quiz-options">
+            <li class="quiz-option" data-correct="false" data-qid="11" onclick="checkAnswer(this, 11)">Overlapping communities are always larger</li>
+            <li class="quiz-option" data-correct="true" data-qid="11" onclick="checkAnswer(this, 11)">In overlapping communities, nodes can belong to multiple groups</li>
+            <li class="quiz-option" data-correct="false" data-qid="11" onclick="checkAnswer(this, 11)">Disjoint communities have no edges</li>
+            <li class="quiz-option" data-correct="false" data-qid="11" onclick="checkAnswer(this, 11)">They're the same thing</li>
+          </ul>
+          <details class="quiz-hint">
+            <summary>Show Hint</summary>
+            <p>Think about whether a person can belong to multiple social groups at once.</p>
+          </details>
+          <div class="quiz-feedback hidden" id="feedback-11">
+            <strong>Explanation:</strong> In overlapping communities, some nodes can be members of multiple communities simultaneously — like a person who belongs to both their work team and sports club.
+          </div>
+        </div>
+      </div>
+
+      <!-- Q12 -->
+      <div class="card">
+        <div class="quiz" id="quiz-12">
+          <div class="quiz-question">Q12. What does the Louvain algorithm try to maximise?</div>
+          <ul class="quiz-options">
+            <li class="quiz-option" data-correct="false" data-qid="12" onclick="checkAnswer(this, 12)">Number of communities</li>
+            <li class="quiz-option" data-correct="false" data-qid="12" onclick="checkAnswer(this, 12)">Number of edges</li>
+            <li class="quiz-option" data-correct="true" data-qid="12" onclick="checkAnswer(this, 12)">Modularity Q</li>
+            <li class="quiz-option" data-correct="false" data-qid="12" onclick="checkAnswer(this, 12)">Node degree</li>
+          </ul>
+          <details class="quiz-hint">
+            <summary>Show Hint</summary>
+            <p>Louvain is a community detection algorithm that optimises a specific metric.</p>
+          </details>
+          <div class="quiz-feedback hidden" id="feedback-12">
+            <strong>Explanation:</strong> Louvain greedily moves nodes between communities to find the partition that maximises the modularity score Q.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Reset and Results -->
+    <section class="section">
+      <div class="card text-center">
+        <button class="btn btn-primary btn-lg" onclick="resetQuiz()">Reset Quiz</button>
+        <div id="final-message" class="mt-lg"></div>
+        <div class="mt-lg">
+          <a href="index.html" class="btn btn-secondary">Back to Home</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+  <script src="assets/graph-utils.js"></script>
+  <script src="assets/visualisation.js"></script>
+  <script src="assets/centrality.js"></script>
+  <script src="assets/community.js"></script>
+  <script>
+    var score = 0;
+    var totalQuestions = 12;
+    var answeredQuestions = new Set();
+
+    function checkAnswer(element, questionNum) {
+      // Prevent re-answering
+      if (answeredQuestions.has(questionNum)) return;
+
+      var isCorrect = element.getAttribute('data-correct') === 'true';
+      var allOptions = document.querySelectorAll('[data-qid="' + questionNum + '"]');
+
+      // Mark all correct answers
+      allOptions.forEach(function(opt) {
+        if (opt.getAttribute('data-correct') === 'true') {
+          opt.classList.add('correct');
+        }
+      });
+
+      // Mark selected answer
+      if (!isCorrect) {
+        element.classList.add('incorrect');
+      } else {
+        score++;
+        updateScore();
+      }
+
+      // Show feedback
+      document.getElementById('feedback-' + questionNum).classList.remove('hidden');
+
+      // Mark as answered
+      answeredQuestions.add(questionNum);
+
+      // Update progress
+      updateProgress();
+
+      // Check if all answered
+      if (answeredQuestions.size === totalQuestions) {
+        showFinalMessage();
+      }
+    }
+
+    function updateScore() {
+      document.getElementById('score-display').textContent = score + ' / ' + totalQuestions;
+    }
+
+    function updateProgress() {
+      var percent = (answeredQuestions.size / totalQuestions) * 100;
+      document.getElementById('progress-bar').style.width = percent + '%';
+    }
+
+    function showFinalMessage() {
+      var messageDiv = document.getElementById('final-message');
+      var percentage = (score / totalQuestions) * 100;
+
+      var message = '';
+      if (score >= 10) {
+        message = '<div class="info-panel success"><h3>Excellent Work!</h3><p>You scored ' + score + ' out of ' + totalQuestions + ' (' + percentage.toFixed(0) + '%). You have a strong understanding of Social Network Analysis concepts!</p></div>';
+      } else if (score >= 7) {
+        message = '<div class="info-panel tip"><h3>Good Job!</h3><p>You scored ' + score + ' out of ' + totalQuestions + ' (' + percentage.toFixed(0) + '%). Review the explanations for the questions you missed to strengthen your understanding.</p></div>';
+      } else {
+        message = '<div class="info-panel warning"><h3>Keep Learning!</h3><p>You scored ' + score + ' out of ' + totalQuestions + ' (' + percentage.toFixed(0) + '%). Consider reviewing the course material and trying again.</p></div>';
+      }
+
+      messageDiv.innerHTML = message;
+    }
+
+    function resetQuiz() {
+      score = 0;
+      answeredQuestions.clear();
+
+      // Reset all options
+      var allOptions = document.querySelectorAll('.quiz-option');
+      allOptions.forEach(function(opt) {
+        opt.classList.remove('correct', 'incorrect');
+      });
+
+      // Hide all feedback
+      for (var i = 1; i <= totalQuestions; i++) {
+        document.getElementById('feedback-' + i).classList.add('hidden');
+      }
+
+      // Reset score and progress
+      updateScore();
+      updateProgress();
+
+      // Clear final message
+      document.getElementById('final-message').innerHTML = '';
+    }
+
+    // Scale a graph's node positions to fit within a given width/height
+    function scaleGraphToFit(graph, width, height, padding) {
+      var newNodes = [];
+      for (var i = 0; i < graph.nodes.length; i++) {
+        var n = graph.nodes[i];
+        newNodes.push({id: n.id, label: n.label, x: n.x, y: n.y});
+      }
+      var cloned = {nodes: newNodes, edges: graph.edges, directed: graph.directed};
+
+      var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      for (var i = 0; i < cloned.nodes.length; i++) {
+        var n = cloned.nodes[i];
+        if (n.x < minX) minX = n.x;
+        if (n.x > maxX) maxX = n.x;
+        if (n.y < minY) minY = n.y;
+        if (n.y > maxY) maxY = n.y;
+      }
+
+      var rangeX = maxX - minX;
+      var rangeY = maxY - minY;
+
+      for (var i = 0; i < cloned.nodes.length; i++) {
+        var n = cloned.nodes[i];
+        n.x = rangeX > 0
+          ? padding + ((n.x - minX) / rangeX) * (width - 2 * padding)
+          : width / 2;
+        n.y = rangeY > 0
+          ? padding + ((n.y - minY) / rangeY) * (height - 2 * padding)
+          : height / 2;
+      }
+
+      return cloned;
+    }
+
+    // Initialize quiz graphs
+    function initQuizGraphs() {
+      var W = 400, H = 250, R = 18, PAD = 30;
+
+      // Q1: Star graph
+      var starGraph = scaleGraphToFit(GraphPresets.star(), W, H, PAD);
+      var vis1 = new GraphVisualiser('quiz-graph-1', {
+        width: W,
+        height: H,
+        nodeRadius: R,
+        showLabels: true
+      });
+      vis1.setGraph(starGraph);
+      vis1.render();
+
+      // Q2: Bridge graph
+      var bridgeGraph = scaleGraphToFit(GraphPresets.bridge(), W, H, PAD);
+      var vis2 = new GraphVisualiser('quiz-graph-2', {
+        width: W,
+        height: H,
+        nodeRadius: R,
+        showLabels: true
+      });
+      vis2.setGraph(bridgeGraph);
+      vis2.render();
+
+      // Q3: Bridge graph (same as Q2)
+      var vis3 = new GraphVisualiser('quiz-graph-3', {
+        width: W,
+        height: H,
+        nodeRadius: R,
+        showLabels: true
+      });
+      vis3.setGraph(bridgeGraph);
+      vis3.render();
+
+      // Q4: Chain graph
+      var chainGraph = scaleGraphToFit(GraphPresets.chain(), W, H, PAD);
+      var vis4 = new GraphVisualiser('quiz-graph-4', {
+        width: W,
+        height: H,
+        nodeRadius: R,
+        showLabels: true
+      });
+      vis4.setGraph(chainGraph);
+      vis4.render();
+
+      // Q7: Three community graph
+      var threeCommunityGraph = scaleGraphToFit(GraphPresets.threeCommunity(), W, H, PAD);
+      var vis7 = new GraphVisualiser('quiz-graph-7', {
+        width: W,
+        height: H,
+        nodeRadius: R,
+        showLabels: true
+      });
+
+      // Color the natural partition
+      var naturalPartition = {'1': 0, '2': 0, '3': 0, '4': 1, '5': 1, '6': 1, '7': 1, '8': 2, '9': 2, '10': 2};
+      var communityColors = ['#4361ee', '#f72585', '#06d6a0'];
+      var nodeColors = {};
+      for (var nodeId in naturalPartition) {
+        nodeColors[nodeId] = communityColors[naturalPartition[nodeId]];
+      }
+
+      vis7.setGraph(threeCommunityGraph);
+      vis7.setNodeColors(nodeColors);
+      vis7.render();
+    }
+
+    // Initialize on load
+    window.addEventListener('load', function() {
+      initQuizGraphs();
+      updateScore();
+      updateProgress();
+    });
+  </script>
+</body>
+</html>

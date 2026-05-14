@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Graph Basics - SNA Interactive Guide</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <nav class="nav">
+    <a href="index.html" class="nav-brand">SNA Interactive Guide</a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="graph-basics.html" class="active">Graph Basics</a>
+      <a href="centrality-lab.html">Centrality</a>
+      <a href="community-lab.html">Communities</a>
+      <a href="modularity-lab.html">Modularity</a>
+      <a href="practice.html">Practice</a>
+    </div>
+  </nav>
+  <main class="container">
+    <h1>Graph Basics</h1>
+    <p class="intro-text">
+      Master the fundamental building blocks of network analysis. Graphs are mathematical structures
+      that model relationships between entities — from social networks to the web to transportation systems.
+    </p>
+
+    <!-- Section 1: What is a Graph? -->
+    <section class="section">
+      <h2 class="section-title">What is a Graph?</h2>
+      <p>
+        A <strong>graph</strong> (or <strong>network</strong>) is a collection of <em>nodes</em> (also called vertices or actors)
+        connected by <em>edges</em> (also called links or ties). Graphs let us represent and analyse relationships:
+        friendships in a social network, hyperlinks between web pages, or roads between cities.
+      </p>
+      <div id="graph-container" class="graph-container"></div>
+      <p class="caption">
+        An example network with 8 nodes and multiple connections. Click and drag nodes to explore the structure.
+      </p>
+    </section>
+
+    <!-- Section 2: Key Terminology -->
+    <section class="section">
+      <h2 class="section-title">Key Terminology</h2>
+      <div class="concept-grid">
+        <div class="concept-card">
+          <h3>Node / Vertex / Actor</h3>
+          <p>An entity in the network — a person, web page, airport, or any object of interest.</p>
+        </div>
+        <div class="concept-card">
+          <h3>Edge / Link / Tie</h3>
+          <p>A connection between two nodes, representing a relationship, hyperlink, road, or interaction.</p>
+        </div>
+        <div class="concept-card">
+          <h3>Directed vs Undirected</h3>
+          <p>
+            <strong>Directed:</strong> Edges have a direction (e.g., follows on Twitter).<br>
+            <strong>Undirected:</strong> Edges are mutual (e.g., Facebook friendships).
+          </p>
+        </div>
+        <div class="concept-card">
+          <h3>Weighted Graph</h3>
+          <p>Edges have numerical values representing strength, cost, or frequency of interaction.</p>
+        </div>
+        <div class="concept-card">
+          <h3>Neighbourhood</h3>
+          <p>The set of nodes directly connected to a given node. Neighbours are one hop away.</p>
+        </div>
+        <div class="concept-card">
+          <h3>Degree</h3>
+          <p>
+            The number of edges connected to a node. In directed graphs, we distinguish <em>in-degree</em>
+            (incoming edges) and <em>out-degree</em> (outgoing edges).
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Interactive Graph Explorer -->
+    <section class="section">
+      <h2 class="section-title">Interactive Graph Explorer</h2>
+      <p>
+        Click a node to see its neighbours and degree. Toggle between directed and undirected modes,
+        and view the graph's adjacency matrix or adjacency list.
+      </p>
+
+      <div class="controls">
+        <div class="button-group">
+          <button id="btn-undirected" class="btn btn-small active">Undirected</button>
+          <button id="btn-directed" class="btn btn-small">Directed</button>
+        </div>
+        <button id="btn-show-matrix" class="btn btn-small">Show Adjacency Matrix</button>
+        <button id="btn-show-list" class="btn btn-small">Show Adjacency List</button>
+      </div>
+
+      <div id="explorer-graph" class="graph-container"></div>
+
+      <div id="node-info" class="info-panel" style="display: none;">
+        <h3>Node Information</h3>
+        <div id="node-info-content"></div>
+      </div>
+
+      <div id="adjacency-display" class="info-panel" style="display: none;"></div>
+    </section>
+
+    <!-- Section 4: Shortest Path Finder -->
+    <section class="section">
+      <h2 class="section-title">Shortest Path Finder</h2>
+      <p>
+        A <strong>path</strong> is a sequence of nodes connected by edges. The <strong>shortest path</strong>
+        between two nodes is the path with the fewest edges. We use breadth-first search (BFS) to find it.
+      </p>
+
+      <div class="controls">
+        <label>
+          Source:
+          <select id="path-source" class="select"></select>
+        </label>
+        <label>
+          Target:
+          <select id="path-target" class="select"></select>
+        </label>
+        <button id="btn-find-path" class="btn btn-small">Find Path</button>
+      </div>
+
+      <div id="path-result" class="info-panel" style="display: none;"></div>
+    </section>
+
+    <!-- Section 5: Connected Components -->
+    <section class="section">
+      <h2 class="section-title">Connected Components</h2>
+      <p>
+        A <strong>connected component</strong> is a subset of nodes where every node can reach every other node
+        via some path. In an undirected graph, connected components partition the network into isolated clusters.
+      </p>
+
+      <div class="controls">
+        <button id="btn-find-components" class="btn btn-small">Find Connected Components</button>
+      </div>
+
+      <div id="components-result" class="info-panel" style="display: none;"></div>
+
+      <p class="note">
+        <strong>Note:</strong> The example graph is fully connected (1 component). Try mentally removing edges —
+        if you split the graph, you'd get multiple components.
+      </p>
+    </section>
+
+    <div class="nav-footer">
+      <a href="index.html" class="btn btn-secondary">← Back to Home</a>
+      <a href="centrality-lab.html" class="btn btn-primary">Next: Centrality Measures →</a>
+    </div>
+  </main>
+  <script src="assets/graph-utils.js"></script>
+  <script src="assets/visualisation.js"></script>
+  <script>
+    // Global state
+    let currentGraph = null;
+    let explorerVis = null;
+    let isDirected = false;
+
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', () => {
+      initializeIntroGraph();
+      initializeExplorer();
+      attachEventListeners();
+    });
+
+    // Section 1: Basic graph display
+    function initializeIntroGraph() {
+      const graph = GraphPresets.basicDemo();
+      const vis = new GraphVisualiser('graph-container', {
+        width: 800,
+        height: 400,
+        nodeRadius: 20,
+        directed: false,
+        showLabels: true
+      });
+      vis.setGraph(graph);
+      vis.render();
+    }
+
+    // Section 3: Interactive explorer
+    function initializeExplorer() {
+      currentGraph = GraphPresets.basicDemo();
+      explorerVis = new GraphVisualiser('explorer-graph', {
+        width: 800,
+        height: 500,
+        nodeRadius: 22,
+        directed: false,
+        showLabels: true,
+        onNodeClick: handleNodeClick
+      });
+      explorerVis.setGraph(currentGraph);
+      explorerVis.render();
+
+      populatePathSelects();
+    }
+
+    function handleNodeClick(nodeId) {
+      explorerVis.clearSelection();
+      explorerVis.setSelectedNode(nodeId);
+
+      const neighbours = getNeighbours(currentGraph, nodeId);
+      explorerVis.highlightNodes(neighbours, 'neighbor');
+
+      const degree = getNodeDegree(currentGraph, nodeId);
+      let infoHtml = `<p><strong>Node ID:</strong> ${nodeId}</p>`;
+
+      if (isDirected) {
+        const inDeg = getInDegree(currentGraph, nodeId);
+        const outDeg = getOutDegree(currentGraph, nodeId);
+        infoHtml += `<p><strong>In-Degree:</strong> ${inDeg}</p>`;
+        infoHtml += `<p><strong>Out-Degree:</strong> ${outDeg}</p>`;
+        infoHtml += `<p><strong>Total Degree:</strong> ${degree}</p>`;
+      } else {
+        infoHtml += `<p><strong>Degree:</strong> ${degree}</p>`;
+      }
+
+      infoHtml += `<p><strong>Neighbours:</strong> ${neighbours.length > 0 ? neighbours.join(', ') : 'None'}</p>`;
+
+      document.getElementById('node-info-content').innerHTML = infoHtml;
+      document.getElementById('node-info').style.display = 'block';
+    }
+
+    function attachEventListeners() {
+      // Directed/Undirected toggle
+      document.getElementById('btn-undirected').addEventListener('click', () => {
+        if (isDirected) {
+          isDirected = false;
+          currentGraph = GraphPresets.basicDemo();
+          currentGraph.directed = false;
+          updateExplorerGraph();
+          document.getElementById('btn-undirected').classList.add('active');
+          document.getElementById('btn-directed').classList.remove('active');
+        }
+      });
+
+      document.getElementById('btn-directed').addEventListener('click', () => {
+        if (!isDirected) {
+          isDirected = true;
+          currentGraph = GraphPresets.basicDemo();
+          currentGraph.directed = true;
+          updateExplorerGraph();
+          document.getElementById('btn-directed').classList.add('active');
+          document.getElementById('btn-undirected').classList.remove('active');
+        }
+      });
+
+      // Adjacency matrix
+      document.getElementById('btn-show-matrix').addEventListener('click', showAdjacencyMatrix);
+
+      // Adjacency list
+      document.getElementById('btn-show-list').addEventListener('click', showAdjacencyList);
+
+      // Shortest path
+      document.getElementById('btn-find-path').addEventListener('click', findShortestPath);
+
+      // Connected components
+      document.getElementById('btn-find-components').addEventListener('click', findComponents);
+    }
+
+    function updateExplorerGraph() {
+      explorerVis.destroy();
+      explorerVis = new GraphVisualiser('explorer-graph', {
+        width: 800,
+        height: 500,
+        nodeRadius: 22,
+        directed: isDirected,
+        showLabels: true,
+        onNodeClick: handleNodeClick
+      });
+      explorerVis.setGraph(currentGraph);
+      explorerVis.render();
+
+      document.getElementById('node-info').style.display = 'none';
+      document.getElementById('adjacency-display').style.display = 'none';
+      populatePathSelects();
+    }
+
+    function showAdjacencyMatrix() {
+      const { matrix, nodeIds } = buildAdjacencyMatrix(currentGraph);
+
+      let html = '<h3>Adjacency Matrix</h3>';
+      html += '<div class="matrix-container"><table class="adjacency-matrix">';
+
+      // Header row
+      html += '<tr><th></th>';
+      nodeIds.forEach(id => {
+        html += `<th>${id}</th>`;
+      });
+      html += '</tr>';
+
+      // Data rows
+      matrix.forEach((row, i) => {
+        html += `<tr><th>${nodeIds[i]}</th>`;
+        row.forEach(val => {
+          html += `<td>${val}</td>`;
+        });
+        html += '</tr>';
+      });
+
+      html += '</table></div>';
+      html += '<p class="caption">1 indicates an edge exists; 0 indicates no edge.</p>';
+
+      document.getElementById('adjacency-display').innerHTML = html;
+      document.getElementById('adjacency-display').style.display = 'block';
+    }
+
+    function showAdjacencyList() {
+      const adjList = buildAdjacencyList(currentGraph);
+
+      let html = '<h3>Adjacency List</h3>';
+      html += '<div class="adjacency-list">';
+
+      Object.keys(adjList).sort().forEach(nodeId => {
+        const neighbours = adjList[nodeId];
+        html += `<p><strong>${nodeId}:</strong> ${neighbours.length > 0 ? neighbours.join(', ') : '(no neighbours)'}</p>`;
+      });
+
+      html += '</div>';
+
+      document.getElementById('adjacency-display').innerHTML = html;
+      document.getElementById('adjacency-display').style.display = 'block';
+    }
+
+    function populatePathSelects() {
+      const nodeIds = currentGraph.nodes.map(n => n.id).sort();
+      const sourceSelect = document.getElementById('path-source');
+      const targetSelect = document.getElementById('path-target');
+
+      sourceSelect.innerHTML = '';
+      targetSelect.innerHTML = '';
+
+      nodeIds.forEach((id, idx) => {
+        const opt1 = document.createElement('option');
+        opt1.value = id;
+        opt1.textContent = id;
+        sourceSelect.appendChild(opt1);
+
+        const opt2 = document.createElement('option');
+        opt2.value = id;
+        opt2.textContent = id;
+        targetSelect.appendChild(opt2);
+      });
+
+      if (nodeIds.length > 1) {
+        targetSelect.selectedIndex = 1;
+      }
+    }
+
+    function findShortestPath() {
+      const source = document.getElementById('path-source').value;
+      const target = document.getElementById('path-target').value;
+
+      if (source === target) {
+        document.getElementById('path-result').innerHTML =
+          '<p class="error">Source and target must be different nodes.</p>';
+        document.getElementById('path-result').style.display = 'block';
+        return;
+      }
+
+      const result = bfsShortestPath(currentGraph, source, target);
+
+      explorerVis.clearHighlights();
+      explorerVis.clearSelection();
+
+      if (result) {
+        explorerVis.highlightPath(result.path);
+
+        const pathStr = result.path.join(' → ');
+        document.getElementById('path-result').innerHTML = `
+          <h3>Shortest Path Found</h3>
+          <p><strong>Path:</strong> ${pathStr}</p>
+          <p><strong>Distance:</strong> ${result.distance} ${result.distance === 1 ? 'edge' : 'edges'}</p>
+        `;
+      } else {
+        document.getElementById('path-result').innerHTML = `
+          <h3>No Path Found</h3>
+          <p>There is no path from <strong>${source}</strong> to <strong>${target}</strong>.</p>
+        `;
+      }
+
+      document.getElementById('path-result').style.display = 'block';
+    }
+
+    function findComponents() {
+      const components = connectedComponents(currentGraph);
+
+      const colors = ['#3498db', '#e74c3c', '#2ecc71', '#f39c12', '#9b59b6', '#1abc9c', '#e67e22', '#34495e'];
+      const colorMap = {};
+
+      components.forEach((component, idx) => {
+        const color = colors[idx % colors.length];
+        component.forEach(nodeId => {
+          colorMap[nodeId] = color;
+        });
+      });
+
+      explorerVis.setNodeColors(colorMap);
+      explorerVis.clearHighlights();
+      explorerVis.clearSelection();
+
+      let html = '<h3>Connected Components</h3>';
+      html += `<p><strong>Number of components:</strong> ${components.length}</p>`;
+
+      components.forEach((component, idx) => {
+        const color = colors[idx % colors.length];
+        html += `<p><span class="color-badge" style="background-color: ${color};"></span>
+                 <strong>Component ${idx + 1}:</strong> ${component.join(', ')}
+                 (${component.length} ${component.length === 1 ? 'node' : 'nodes'})</p>`;
+      });
+
+      document.getElementById('components-result').innerHTML = html;
+      document.getElementById('components-result').style.display = 'block';
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Centrality Lab - SNA Interactive Guide</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <nav class="nav">
+    <a href="index.html" class="nav-brand">SNA Interactive Guide</a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="graph-basics.html">Graph Basics</a>
+      <a href="centrality-lab.html" class="active">Centrality</a>
+      <a href="community-lab.html">Communities</a>
+      <a href="modularity-lab.html">Modularity</a>
+      <a href="practice.html">Practice</a>
+    </div>
+  </nav>
+  <main class="container">
+
+    <!-- Section 1: Introduction -->
+    <section class="section">
+      <h1 class="section-title">Centrality Measures</h1>
+      <p class="mb-lg">Centrality measures help us identify the most important or influential nodes in a network. Different centrality measures capture different aspects of importance.</p>
+
+      <div class="text-center mb-lg">
+        <span class="badge badge-primary">Who you connect with</span>
+        <span style="font-size: 0.9rem; color: #666; margin: 0 0.5rem;">Degree, Eigenvector, Katz, PageRank</span>
+      </div>
+      <div class="text-center mb-lg">
+        <span class="badge badge-success">How you connect others</span>
+        <span style="font-size: 0.9rem; color: #666; margin: 0 0.5rem;">Betweenness</span>
+      </div>
+      <div class="text-center mb-xl">
+        <span class="badge" style="background: #e67e22; color: white;">How fast you can reach others</span>
+        <span style="font-size: 0.9rem; color: #666; margin: 0 0.5rem;">Closeness</span>
+      </div>
+    </section>
+
+    <!-- Section 2: Interactive Lab -->
+    <section class="section">
+      <h2 class="section-subtitle">Interactive Lab</h2>
+
+      <div class="controls mb-md">
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
+          <div>
+            <label for="graph-preset" style="margin-right: 0.5rem; font-weight: 500;">Graph:</label>
+            <select id="graph-preset" class="btn btn-secondary">
+              <option value="star">Star Network</option>
+              <option value="chain">Chain Network</option>
+              <option value="bridge">Bridge (Two Communities)</option>
+              <option value="directedFollower">Directed Followers</option>
+              <option value="webLink">Web Link Network</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="centrality-measure" style="margin-right: 0.5rem; font-weight: 500;">Centrality:</label>
+            <select id="centrality-measure" class="btn btn-secondary">
+              <option value="degree">Degree Centrality</option>
+              <option value="normalized">Normalized Degree</option>
+              <option value="inout">In-degree / Out-degree</option>
+              <option value="closeness">Closeness Centrality</option>
+              <option value="betweenness">Betweenness Centrality</option>
+              <option value="eigenvector">Eigenvector Centrality</option>
+              <option value="katz">Katz Centrality</option>
+              <option value="pagerank">PageRank</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="split-panel mb-lg">
+        <div class="panel-left" style="flex: 0 0 60%;">
+          <div id="centrality-graph" style="width: 100%; height: 400px; border: 1px solid #ddd; border-radius: 8px; background: #fafafa;"></div>
+        </div>
+        <div class="panel-right" style="flex: 0 0 40%; padding-left: 1rem;">
+          <div class="card">
+            <div class="card-title" id="measure-name">Degree Centrality</div>
+            <div id="measure-formula" style="margin-bottom: 1rem; padding: 0.75rem; background: #f0f7ff; border-radius: 4px; font-family: 'Georgia', serif;"></div>
+
+            <!-- Parameter sliders for iterative methods -->
+            <div id="parameter-controls" class="hidden" style="margin-bottom: 1rem;">
+              <div class="slider-container" id="alpha-slider-container" class="hidden">
+                <label for="alpha-slider" style="display: block; margin-bottom: 0.25rem; font-weight: 500;">α (alpha): <span class="slider-value" id="alpha-value">0.85</span></label>
+                <input type="range" id="alpha-slider" min="0.01" max="0.99" step="0.01" value="0.85" style="width: 100%;">
+              </div>
+              <div class="slider-container" id="beta-slider-container" class="hidden">
+                <label for="beta-slider" style="display: block; margin-bottom: 0.25rem; font-weight: 500;">β (beta): <span class="slider-value" id="beta-value">0.15</span></label>
+                <input type="range" id="beta-slider" min="0.01" max="2.0" step="0.01" value="0.15" style="width: 100%;">
+              </div>
+            </div>
+
+            <!-- Animation controls for iterative methods -->
+            <div id="animation-controls" class="animation-controls hidden" style="margin-bottom: 1rem;">
+              <div class="btn-group" style="margin-bottom: 0.5rem;">
+                <button id="anim-start" class="btn btn-sm btn-primary">Start</button>
+                <button id="anim-pause" class="btn btn-sm btn-secondary">Pause</button>
+                <button id="anim-next" class="btn btn-sm btn-secondary">Next Step</button>
+                <button id="anim-reset" class="btn btn-sm btn-secondary">Reset</button>
+              </div>
+              <div id="iteration-info" style="font-size: 0.9rem; color: #666;"></div>
+            </div>
+
+            <div id="node-info-panel"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="centrality-table-container"></div>
+
+    </section>
+
+    <!-- Section 3: Formula Reference Cards -->
+    <section class="section">
+      <h2 class="section-subtitle">Formula Reference</h2>
+
+      <div class="formula-card mb-md">
+        <div class="formula-label">Degree Centrality</div>
+        <div class="formula">C<sub>D</sub>(v<sub>i</sub>) = d<sub>i</sub></div>
+        <p><strong>Intuition:</strong> Simply count how many connections a node has.</p>
+        <p><strong>Interpretation:</strong> High = well-connected hub. Low = peripheral.</p>
+        <div class="info-panel misunderstanding">
+          <strong>Common Misunderstanding:</strong> Having many connections doesn't mean you're the most important — quality matters too (that's what eigenvector centrality captures).
+        </div>
+      </div>
+
+      <div class="formula-card mb-md">
+        <div class="formula-label">Normalized Degree</div>
+        <div class="formula">C<sub>D</sub><sup>norm</sup>(v<sub>i</sub>) = d<sub>i</sub> / (n - 1)</div>
+        <p><strong>Intuition:</strong> Degree as a fraction of all possible connections.</p>
+      </div>
+
+      <div class="formula-card mb-md">
+        <div class="formula-label">Eigenvector Centrality</div>
+        <div class="formula">c<sub>i</sub> = (1/λ) Σ<sub>j</sub> A<sub>ji</sub> · c<sub>j</sub></div>
+        <p><strong>Intuition:</strong> Your importance depends on the importance of your neighbors. Connected to important nodes? You're important too.</p>
+        <div class="info-panel misunderstanding">
+          <strong>Common Misunderstanding:</strong> Eigenvector centrality is NOT just degree — a node connected to one very important node can rank higher than a node connected to many unimportant ones.
+        </div>
+      </div>
+
+      <div class="formula-card mb-md">
+        <div class="formula-label">Katz Centrality</div>
+        <div class="formula">C<sub>Katz</sub> = α · A<sup>T</sup> · C<sub>Katz</sub> + β · 1</div>
+        <p><strong>Intuition:</strong> Like eigenvector centrality, but every node gets a free baseline β. The parameter α controls how much neighbor importance matters.</p>
+        <div class="info-panel warning">
+          <strong>Warning:</strong> If α is too large (close to or above 1/λ<sub>max</sub>), the scores may diverge!
+        </div>
+      </div>
+
+      <div class="formula-card mb-md">
+        <div class="formula-label">PageRank</div>
+        <div class="formula">PR(v<sub>i</sub>) = β/n + α · Σ<sub>j→i</sub> PR(v<sub>j</sub>) / out_degree(v<sub>j</sub>)</div>
+        <p><strong>Intuition:</strong> Imagine a random surfer clicking links. PageRank measures how often they'd visit each page. α is the probability of following a link (vs. jumping randomly).</p>
+        <div class="info-panel misunderstanding">
+          <strong>Common Misunderstanding:</strong> PageRank divides importance by out-degree — linking to many pages dilutes the importance passed to each.
+        </div>
+      </div>
+
+      <div class="formula-card mb-md">
+        <div class="formula-label">Betweenness Centrality</div>
+        <div class="formula">C<sub>B</sub>(v) = Σ<sub>s≠t≠v</sub> σ<sub>st</sub>(v) / σ<sub>st</sub></div>
+        <p style="font-size: 0.9rem; color: #666; margin-top: 0.25rem;">Where σ<sub>st</sub> = total shortest paths from s to t, σ<sub>st</sub>(v) = those passing through v</p>
+        <p><strong>Intuition:</strong> How often does this node sit on the shortest path between others? Bridge nodes that connect communities score high.</p>
+        <div class="info-panel misunderstanding">
+          <strong>Common Misunderstanding:</strong> A node can have LOW degree but HIGH betweenness if it's the only bridge between two groups.
+        </div>
+      </div>
+
+      <div class="formula-card mb-md">
+        <div class="formula-label">Closeness Centrality</div>
+        <div class="formula">C<sub>C</sub>(v) = (n - 1) / Σ<sub>u≠v</sub> d(v, u)</div>
+        <p><strong>Intuition:</strong> How quickly can this node reach all others? Central nodes can spread information fast.</p>
+      </div>
+    </section>
+
+    <!-- Section 4: Why Different Centralities Disagree -->
+    <section class="section">
+      <h2 class="section-subtitle">Why Different Centralities Disagree</h2>
+
+      <table class="data-table mb-md">
+        <thead>
+          <tr>
+            <th>Scenario</th>
+            <th>High Centrality</th>
+            <th>Low Centrality</th>
+            <th>Why</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Hub node in star graph</td>
+            <td>Degree, Closeness</td>
+            <td>Betweenness (for leaves)</td>
+            <td>Center connects to everyone but doesn't lie between leaf pairs</td>
+          </tr>
+          <tr>
+            <td>Bridge node between communities</td>
+            <td>Betweenness</td>
+            <td>May have low degree</td>
+            <td>Only path between groups flows through it</td>
+          </tr>
+          <tr>
+            <td>Node connected to important nodes only</td>
+            <td>Eigenvector</td>
+            <td>Degree (few connections)</td>
+            <td>Quality over quantity</td>
+          </tr>
+          <tr>
+            <td>Node with many but isolated connections</td>
+            <td>Degree</td>
+            <td>Eigenvector</td>
+            <td>Connected to unimportant nodes</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="info-panel concept">
+        <p><strong>Key Insight:</strong> Choosing the right centrality depends on the question you're asking about the network. Are you looking for hubs? Bridges? Information spreaders? Each centrality measure captures a different aspect of importance, and they often disagree on which nodes are most central. Understanding these differences helps you choose the right measure for your analysis.</p>
+      </div>
+    </section>
+
+  </main>
+  <script src="assets/graph-utils.js"></script>
+  <script src="assets/visualisation.js"></script>
+  <script src="assets/centrality.js"></script>
+  <script>
+    // Main state variables
+    var currentGraph = null;
+    var currentMeasure = 'degree';
+    var vis = null;
+    var currentCentrality = null;
+    var animationTimer = null;
+    var currentIteration = 0;
+    var iterations = null;
+    var selectedNode = null;
+
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', function() {
+      initializePage();
+      setupEventListeners();
+    });
+
+    function initializePage() {
+      // Load star graph preset
+      currentGraph = GraphPresets.star();
+
+      // Create visualizer
+      vis = new GraphVisualiser('centrality-graph', {
+        width: 600,
+        height: 400,
+        nodeRadius: 20,
+        directed: false,
+        showLabels: true,
+        onNodeClick: handleNodeClick
+      });
+
+      // Compute and display
+      computeAndDisplay();
+    }
+
+    function setupEventListeners() {
+      document.getElementById('graph-preset').addEventListener('change', handlePresetChange);
+      document.getElementById('centrality-measure').addEventListener('change', handleMeasureChange);
+
+      // Animation controls
+      document.getElementById('anim-start').addEventListener('click', startAnimation);
+      document.getElementById('anim-pause').addEventListener('click', pauseAnimation);
+      document.getElementById('anim-next').addEventListener('click', nextStep);
+      document.getElementById('anim-reset').addEventListener('click', resetAnimation);
+
+      // Parameter sliders
+      document.getElementById('alpha-slider').addEventListener('input', function(e) {
+        document.getElementById('alpha-value').textContent = e.target.value;
+      });
+      document.getElementById('beta-slider').addEventListener('input', function(e) {
+        document.getElementById('beta-value').textContent = e.target.value;
+      });
+      document.getElementById('alpha-slider').addEventListener('change', handleParameterChange);
+      document.getElementById('beta-slider').addEventListener('change', handleParameterChange);
+    }
+
+    function handlePresetChange(e) {
+      const preset = e.target.value;
+      const presetFunctions = {
+        'star': GraphPresets.star,
+        'chain': GraphPresets.chain,
+        'bridge': GraphPresets.bridge,
+        'directedFollower': GraphPresets.directedFollower,
+        'webLink': GraphPresets.webLink
+      };
+
+      currentGraph = presetFunctions[preset]();
+
+      // Recreate visualizer if directed status changes
+      const isDirected = currentGraph.directed || false;
+      if (vis) {
+        vis.destroy();
+      }
+
+      vis = new GraphVisualiser('centrality-graph', {
+        width: 600,
+        height: 400,
+        nodeRadius: 20,
+        directed: isDirected,
+        showLabels: true,
+        onNodeClick: handleNodeClick
+      });
+
+      // Update measure selector based on directed/undirected
+      const inoutOption = document.querySelector('#centrality-measure option[value="inout"]');
+      if (isDirected) {
+        inoutOption.style.display = 'block';
+      } else {
+        inoutOption.style.display = 'none';
+        if (currentMeasure === 'inout') {
+          currentMeasure = 'degree';
+          document.getElementById('centrality-measure').value = 'degree';
+        }
+      }
+
+      selectedNode = null;
+      computeAndDisplay();
+    }
+
+    function handleMeasureChange(e) {
+      currentMeasure = e.target.value;
+      selectedNode = null;
+      stopAnimation();
+      computeAndDisplay();
+    }
+
+    function handleParameterChange() {
+      if (currentMeasure === 'katz' || currentMeasure === 'pagerank') {
+        selectedNode = null;
+        stopAnimation();
+        computeAndDisplay();
+      }
+    }
+
+    function computeAndDisplay() {
+      stopAnimation();
+
+      // Compute centrality
+      currentCentrality = computeCentrality(currentMeasure);
+
+      // Update UI
+      updateMeasureName();
+      updateFormulaDisplay();
+      updateParameterControls();
+      renderGraph();
+      updateCentralityTable(getCentralityValues());
+      updateNodeInfo();
+    }
+
+    function computeCentrality(measure) {
+      switch(measure) {
+        case 'degree':
+          return degreeCentrality(currentGraph);
+        case 'normalized':
+          return normalizedDegreeCentrality(currentGraph);
+        case 'inout':
+          return inOutDegreeCentrality(currentGraph);
+        case 'closeness':
+          return closenessCentrality(currentGraph);
+        case 'betweenness':
+          return betweennessCentrality(currentGraph);
+        case 'eigenvector':
+          const eigen = eigenvectorCentrality(currentGraph, { maxIter: 100, tolerance: 1e-6 });
+          iterations = eigen.iterations;
+          return eigen.values;
+        case 'katz':
+          const alpha = parseFloat(document.getElementById('alpha-slider').value);
+          const beta = parseFloat(document.getElementById('beta-slider').value);
+          const katz = katzCentrality(currentGraph, { alpha, beta, maxIter: 100, tolerance: 1e-6 });
+          iterations = katz.iterations;
+          return katz.values;
+        case 'pagerank':
+          const prAlpha = parseFloat(document.getElementById('alpha-slider').value);
+          const prBeta = parseFloat(document.getElementById('beta-slider').value);
+          const pr = pageRank(currentGraph, { alpha: prAlpha, beta: prBeta, maxIter: 100, tolerance: 1e-6 });
+          iterations = pr.iterations;
+          return pr.values;
+        default:
+          return degreeCentrality(currentGraph);
+      }
+    }
+
+    function getCentralityValues() {
+      if (currentMeasure === 'inout') {
+        // For in/out degree, use in-degree as the primary value for sizing
+        const values = {};
+        for (const nodeId in currentCentrality) {
+          values[nodeId] = currentCentrality[nodeId].in;
+        }
+        return values;
+      }
+      return currentCentrality;
+    }
+
+    function updateMeasureName() {
+      const names = {
+        'degree': 'Degree Centrality',
+        'normalized': 'Normalized Degree Centrality',
+        'inout': 'In-degree / Out-degree Centrality',
+        'closeness': 'Closeness Centrality',
+        'betweenness': 'Betweenness Centrality',
+        'eigenvector': 'Eigenvector Centrality',
+        'katz': 'Katz Centrality',
+        'pagerank': 'PageRank'
+      };
+      document.getElementById('measure-name').textContent = names[currentMeasure];
+    }
+
+    function updateFormulaDisplay() {
+      const formulas = {
+        'degree': 'C<sub>D</sub>(v<sub>i</sub>) = d<sub>i</sub>',
+        'normalized': 'C<sub>D</sub><sup>norm</sup>(v<sub>i</sub>) = d<sub>i</sub> / (n - 1)',
+        'inout': 'C<sub>in</sub>(v<sub>i</sub>) = d<sub>i</sub><sup>in</sup>, C<sub>out</sub>(v<sub>i</sub>) = d<sub>i</sub><sup>out</sup>',
+        'closeness': 'C<sub>C</sub>(v) = (n - 1) / Σ<sub>u≠v</sub> d(v, u)',
+        'betweenness': 'C<sub>B</sub>(v) = Σ<sub>s≠t≠v</sub> σ<sub>st</sub>(v) / σ<sub>st</sub>',
+        'eigenvector': 'c<sub>i</sub> = (1/λ) Σ<sub>j</sub> A<sub>ji</sub> · c<sub>j</sub>',
+        'katz': 'C<sub>Katz</sub> = α · A<sup>T</sup> · C<sub>Katz</sub> + β · 1',
+        'pagerank': 'PR(v<sub>i</sub>) = β/n + α · Σ<sub>j→i</sub> PR(v<sub>j</sub>) / out_degree(v<sub>j</sub>)'
+      };
+      document.getElementById('measure-formula').innerHTML = formulas[currentMeasure];
+    }
+
+    function updateParameterControls() {
+      const isIterative = ['eigenvector', 'katz', 'pagerank'].includes(currentMeasure);
+      const paramControls = document.getElementById('parameter-controls');
+      const animControls = document.getElementById('animation-controls');
+      const alphaContainer = document.getElementById('alpha-slider-container');
+      const betaContainer = document.getElementById('beta-slider-container');
+      const alphaSlider = document.getElementById('alpha-slider');
+      const betaSlider = document.getElementById('beta-slider');
+
+      if (isIterative) {
+        paramControls.classList.remove('hidden');
+        animControls.classList.remove('hidden');
+
+        if (currentMeasure === 'katz') {
+          alphaContainer.classList.remove('hidden');
+          betaContainer.classList.remove('hidden');
+          alphaSlider.min = '0.01';
+          alphaSlider.max = '0.5';
+          alphaSlider.value = '0.1';
+          betaSlider.min = '0.1';
+          betaSlider.max = '2.0';
+          betaSlider.value = '1.0';
+          document.getElementById('alpha-value').textContent = '0.1';
+          document.getElementById('beta-value').textContent = '1.0';
+          document.querySelector('label[for="alpha-slider"]').innerHTML = 'α (alpha): <span class="slider-value" id="alpha-value">0.1</span>';
+          document.querySelector('label[for="beta-slider"]').innerHTML = 'β (beta): <span class="slider-value" id="beta-value">1.0</span>';
+        } else if (currentMeasure === 'pagerank') {
+          alphaContainer.classList.remove('hidden');
+          betaContainer.classList.remove('hidden');
+          alphaSlider.min = '0.5';
+          alphaSlider.max = '0.99';
+          alphaSlider.value = '0.85';
+          betaSlider.min = '0.01';
+          betaSlider.max = '0.5';
+          betaSlider.value = '0.15';
+          document.getElementById('alpha-value').textContent = '0.85';
+          document.getElementById('beta-value').textContent = '0.15';
+          document.querySelector('label[for="alpha-slider"]').innerHTML = 'α (damping): <span class="slider-value" id="alpha-value">0.85</span>';
+          document.querySelector('label[for="beta-slider"]').innerHTML = 'β (teleport): <span class="slider-value" id="beta-value">0.15</span>';
+        } else if (currentMeasure === 'eigenvector') {
+          alphaContainer.classList.add('hidden');
+          betaContainer.classList.add('hidden');
+        }
+
+        updateIterationInfo();
+      } else {
+        paramControls.classList.add('hidden');
+        animControls.classList.add('hidden');
+      }
+    }
+
+    function updateIterationInfo() {
+      const info = document.getElementById('iteration-info');
+      if (iterations) {
+        if (currentIteration === 0) {
+          info.textContent = 'Initial state (iteration 0)';
+        } else if (currentIteration < iterations.length - 1) {
+          info.textContent = `Iteration ${currentIteration} / ${iterations.length - 1}`;
+        } else {
+          info.textContent = `Converged after ${iterations.length - 1} iterations`;
+        }
+      }
+    }
+
+    function renderGraph() {
+      vis.setGraph(currentGraph);
+
+      // Set node sizes based on centrality
+      const values = getCentralityValues();
+      const sizes = mapValuesToRange(values, 12, 40);
+      vis.setNodeSizes(sizes);
+
+      vis.render();
+
+      // Restore selection if any
+      if (selectedNode) {
+        vis.setSelectedNode(selectedNode);
+        vis.highlightNodes(getNeighbours(currentGraph, selectedNode), 'neighbor');
+      }
+    }
+
+    function updateCentralityTable(values) {
+      const container = document.getElementById('centrality-table-container');
+
+      // Sort nodes by value descending
+      const sorted = Object.entries(values).sort((a, b) => b[1] - a[1]);
+
+      let html = '<table class="data-table"><thead><tr><th>Rank</th><th>Node ID</th><th>Centrality Value</th></tr></thead><tbody>';
+
+      sorted.forEach(([nodeId, value], index) => {
+        const rank = index + 1;
+        const isTop = rank === 1;
+        const style = isTop ? 'font-weight: bold; color: #2ecc71;' : '';
+
+        if (currentMeasure === 'inout') {
+          const inVal = currentCentrality[nodeId].in;
+          const outVal = currentCentrality[nodeId].out;
+          html += `<tr style="${style}"><td>${rank}</td><td>${nodeId}</td><td>In: ${inVal.toFixed(4)}, Out: ${outVal.toFixed(4)}</td></tr>`;
+        } else {
+          html += `<tr style="${style}"><td>${rank}</td><td>${nodeId}</td><td>${value.toFixed(4)}</td></tr>`;
+        }
+      });
+
+      html += '</tbody></table>';
+      container.innerHTML = html;
+    }
+
+    function handleNodeClick(nodeId) {
+      selectedNode = nodeId;
+      vis.setSelectedNode(nodeId);
+      vis.clearHighlights();
+      vis.highlightNodes(getNeighbours(currentGraph, nodeId), 'neighbor');
+      updateNodeInfo();
+    }
+
+    function updateNodeInfo() {
+      const panel = document.getElementById('node-info-panel');
+
+      if (!selectedNode) {
+        panel.innerHTML = '<p style="color: #666; font-size: 0.9rem;">Click on a node to see details</p>';
+        return;
+      }
+
+      const values = getCentralityValues();
+      const sorted = Object.entries(values).sort((a, b) => b[1] - a[1]);
+      const rank = sorted.findIndex(([id]) => id === selectedNode) + 1;
+      const value = values[selectedNode];
+
+      let html = '<div class="node-info">';
+      html += `<div class="info-row"><span class="info-label">Node:</span><span class="info-value">${selectedNode}</span></div>`;
+
+      if (currentMeasure === 'inout') {
+        html += `<div class="info-row"><span class="info-label">In-degree:</span><span class="info-value">${currentCentrality[selectedNode].in.toFixed(4)}</span></div>`;
+        html += `<div class="info-row"><span class="info-label">Out-degree:</span><span class="info-value">${currentCentrality[selectedNode].out.toFixed(4)}</span></div>`;
+      } else {
+        html += `<div class="info-row"><span class="info-label">Value:</span><span class="info-value">${value.toFixed(4)}</span></div>`;
+      }
+
+      html += `<div class="info-row"><span class="info-label">Rank:</span><span class="info-value">${rank} of ${currentGraph.nodes.length}</span></div>`;
+      html += '<hr style="margin: 0.75rem 0; border: none; border-top: 1px solid #eee;">';
+      html += getNodeExplanation(selectedNode, value, rank);
+      html += '</div>';
+
+      panel.innerHTML = html;
+    }
+
+    function getNodeExplanation(nodeId, value, rank) {
+      const degree = getNodeDegree(currentGraph, nodeId);
+      const neighbors = getNeighbours(currentGraph, nodeId);
+
+      let explanation = '<p style="font-size: 0.9rem; line-height: 1.5;">';
+
+      switch(currentMeasure) {
+        case 'degree':
+          explanation += `Node ${nodeId} has ${degree} connection${degree !== 1 ? 's' : ''}. `;
+          if (rank === 1) {
+            explanation += 'This is the most connected node in the network.';
+          } else if (rank <= 3) {
+            explanation += 'This node is among the most connected in the network.';
+          } else {
+            explanation += 'This is a relatively peripheral node.';
+          }
+          break;
+
+        case 'normalized':
+          const maxPossible = currentGraph.nodes.length - 1;
+          const percentage = (value * 100).toFixed(1);
+          explanation += `Node ${nodeId} is connected to ${percentage}% of all possible neighbors. `;
+          if (value > 0.5) {
+            explanation += 'This is a highly connected hub.';
+          } else {
+            explanation += 'This node has relatively few connections.';
+          }
+          break;
+
+        case 'closeness':
+          if (value > 0) {
+            explanation += `Node ${nodeId} can reach others quickly. `;
+            if (rank === 1) {
+              explanation += 'It is the most central node for spreading information.';
+            }
+          } else {
+            explanation += 'This node is disconnected or very far from others.';
+          }
+          break;
+
+        case 'betweenness':
+          if (value > 0) {
+            explanation += `Node ${nodeId} lies on shortest paths between other nodes. `;
+            if (rank === 1) {
+              explanation += 'It acts as a critical bridge in the network.';
+            } else if (degree < 3 && value > 0) {
+              explanation += 'Despite few connections, it bridges different parts of the network.';
+            }
+          } else {
+            explanation += 'This node does not lie on shortest paths between others.';
+          }
+          break;
+
+        case 'eigenvector':
+          explanation += `Node ${nodeId}'s importance is ${value.toFixed(4)}. `;
+          if (rank === 1) {
+            explanation += 'It is connected to the most important nodes in the network.';
+          } else if (degree > 3 && rank > 5) {
+            explanation += 'Despite having connections, its neighbors are not very important.';
+          }
+          break;
+
+        case 'katz':
+          explanation += `Node ${nodeId} has Katz centrality ${value.toFixed(4)}. `;
+          explanation += 'This combines neighbor importance with a baseline score.';
+          break;
+
+        case 'pagerank':
+          explanation += `Node ${nodeId} has PageRank ${value.toFixed(4)}. `;
+          if (rank === 1) {
+            explanation += 'A random surfer would visit this page most often.';
+          }
+          break;
+
+        case 'inout':
+          const inDeg = currentCentrality[nodeId].in;
+          const outDeg = currentCentrality[nodeId].out;
+          explanation += `Node ${nodeId} has ${inDeg} incoming and ${outDeg} outgoing edges. `;
+          if (inDeg > outDeg) {
+            explanation += 'It is more of a "follower" than a "leader".';
+          } else if (outDeg > inDeg) {
+            explanation += 'It is more of a "leader" than a "follower".';
+          } else {
+            explanation += 'It has balanced in/out connections.';
+          }
+          break;
+      }
+
+      explanation += '</p>';
+      return explanation;
+    }
+
+    // Animation functions
+    function startAnimation() {
+      if (!iterations || iterations.length === 0) return;
+
+      stopAnimation();
+      animationTimer = setInterval(function() {
+        if (currentIteration < iterations.length - 1) {
+          currentIteration++;
+          updateFromIteration();
+        } else {
+          pauseAnimation();
+        }
+      }, 500);
+    }
+
+    function pauseAnimation() {
+      stopAnimation();
+    }
+
+    function stopAnimation() {
+      if (animationTimer) {
+        clearInterval(animationTimer);
+        animationTimer = null;
+      }
+    }
+
+    function nextStep() {
+      if (!iterations || iterations.length === 0) return;
+
+      stopAnimation();
+      if (currentIteration < iterations.length - 1) {
+        currentIteration++;
+        updateFromIteration();
+      }
+    }
+
+    function resetAnimation() {
+      stopAnimation();
+      currentIteration = 0;
+      updateFromIteration();
+    }
+
+    function updateFromIteration() {
+      if (!iterations || currentIteration >= iterations.length) return;
+
+      const values = iterations[currentIteration];
+      const sizes = mapValuesToRange(values, 12, 40);
+      vis.setNodeSizes(sizes);
+      vis.render();
+
+      updateCentralityTable(values);
+      updateIterationInfo();
+    }
+  </script>
+</body>
+</html>
